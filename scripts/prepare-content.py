@@ -854,10 +854,22 @@ def write_folder_indexes(en_root: Path, zh_root: Path, out_prefix: str):
 COMPONENTS_OUT = WEB_ROOT / "content" / "components"
 COMPONENTS_ROOT = "组件"
 
+# Sidebar order of the component reference on the site. The 组件 toctree keeps twinkle's own
+# layout; the site surfaces what a swift user touches first (data/model/loss, then RL, then
+# agentic, then extensions and infra) and leaves toctree order for anything unlisted.
+COMPONENT_PRIORITY = [
+    "模型", "采样器", "数据集", "数据格式", "模板", "预处理器和过滤器", "数据加载", "任务处理器",
+    "损失", "损失缩放", "指标", "LRScheduler", "优化器",
+    "奖励", "优势", "检查点引擎",
+    "Rollout", "环境", "工具", "Harness", "Agentic预处理器", "验证器", "评测器", "异步RL",
+    "组件化", "协议",
+    "Hub", "补丁", "内核", "训练中间件", "性能分析", "通知器", "Challenger", "Summarizer", "Auto",
+]
+
 
 def component_categories(zh_root: Path) -> list:
-    """Ordered zh category folders under 组件/: the 组件 toctree of docs/source_zh/index.rst
-    gives the order; folders missing from it (or when the toctree is absent) go last by name."""
+    """Ordered zh category folders under 组件/: COMPONENT_PRIORITY first, then the 组件 toctree of
+    docs/source_zh/index.rst; folders missing from it (or when the toctree is absent) go last by name."""
     ordered = []
     for caption, entries in parse_toctrees(zh_root / "index.rst"):
         if caption != COMPONENTS_ROOT:
@@ -867,7 +879,9 @@ def component_categories(zh_root: Path) -> list:
             if len(parts) == 3 and parts[0] == COMPONENTS_ROOT and parts[2] == "index.rst" and parts[1] not in ordered:
                 ordered.append(parts[1])
     present = sorted(p.name for p in (zh_root / COMPONENTS_ROOT).iterdir() if p.is_dir() and (p / "index.rst").is_file())
-    return ordered + [name for name in present if name not in ordered]
+    categories = ordered + [name for name in present if name not in ordered]
+    return [name for name in COMPONENT_PRIORITY if name in categories] + [
+        name for name in categories if name not in COMPONENT_PRIORITY]
 
 
 def rewrite_component_links(text: str, src: Path, docs_root: Path, commit: str) -> str:

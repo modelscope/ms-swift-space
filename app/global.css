@@ -85,9 +85,18 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-tip:hover::after, .swift-tip:focus-within::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 .swift-header-theme { border: 0; background: var(--color-fd-muted); flex-shrink: 0; }
 .swift-header-divider { width: 1px; height: 18px; background: var(--color-fd-border); margin-inline: 5px; }
+/* 社区入口（Discord / 微信群）紧随搜索图标；窄屏收进下方菜单。 */
+.swift-header-social { display: inline-flex; align-items: center; gap: 6px; }
+/* 微信群二维码：悬停图标时在正下方展开，居中无倾斜；顶栏为 sticky 容器，卡片随顶栏层级压在页面之上。 */
+.swift-qr { position: relative; display: inline-flex; }
+.swift-qr-card { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%) translateY(-4px); width: max-content; padding: 12px 12px 10px; border-radius: 14px; background: var(--color-fd-popover); border: 1px solid var(--color-fd-border); box-shadow: 0 12px 32px #151c231f; text-align: center; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 60; }
+.swift-qr:hover .swift-qr-card, .swift-qr:focus-within .swift-qr-card { opacity: 1; transform: translateX(-50%) translateY(0); }
+.swift-qr-card img { display: block; width: 180px; height: 180px; max-width: none; }
+.swift-qr-card > span { display: block; margin-top: 6px; font-size: 12px; color: var(--color-fd-muted-foreground); }
 .swift-menu-toggle { display: none; }
 .swift-mobile-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 8px 20px 20px; gap: 4px; }
 .swift-mobile-menu .swift-nav-link { padding: 12px; border-radius: 8px; background: var(--color-fd-muted); }
+.swift-mobile-menu a, .swift-mobile-menu button { display: inline-flex; align-items: center; gap: 8px; }
 
 /* 首页展示令牌，避免更改文档区的可读性。 */
 .swift-home { --inv-bg: #efe9e4; --inv-bg-strong: #e9eff5; --inv-border: #dae2ea; --inv-ink: #151c23; --inv-ink-2: #384149; --inv-ink-3: #151c23; --inv-muted: #575d63; --inv-soft: #45515e; --inv-dot: #a0adb9; --inv-aurora: .26; --inv-grid: #2e3f501a; --inv-panel: linear-gradient(135deg, #ffffffcc, #f3f8fdeb); --inv-panel-border: #ced8e2; --inv-panel-line: #dde6ee; --inv-tab: #525a63; --inv-tab-hover: #151c23; --inv-tab-bg: #5085bb1a; --inv-tab-on: #3a5e82; --inv-code: #181e25; --inv-note: #575d63; --inv-glass-border: #7583915a; --inv-glass-bg: #ffffff99; --inv-glass-ink: #202932; --inv-code-bg: #f1f4f8; --inv-code-ink: #20272f; --inv-code-border: #c0cddb; --inv-code-purple: #4075a9; --inv-code-cyan: #2b7f96; --inv-code-muted: #5d656e; --inv-eyebrow: #4478ac; --inv-copy-bg: #5085bb0a; --inv-soft-2: #3b444d; --inv-soft-3: #6b98c6; --inv-preview-border: #98b8d866; --inv-preview-bg: #e2e9f1; --inv-shadow: #151c2322; --inv-badge-border: #7091b240; --inv-badge-bg: #5085bb0a; --home-background: #f8f9fb; --home-surface: #fff; --home-ink: #151c23; --home-muted: #575d63; --home-border: #dfe4e9; --home-accent: #4478ac; --home-tint: #ebf2f9; background: var(--home-background); color: var(--home-ink); }
@@ -320,6 +329,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-menu-toggle { display: inline-flex; }
   .swift-header-tools { gap: 2px; }
   .swift-header-divider { margin-inline: 3px; }
+  .swift-header-social { display: none; }
   .swift-container { padding-inline: 20px; }
   .swift-hero-content { padding-top: 54px; padding-bottom: 36px; }
   .swift-hero-title { font-size: clamp(52px, 11vw, 78px); }
@@ -473,7 +483,8 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-catalog-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .swift-catalog-chips > span { font-size: 10.5px; border-radius: 5px; padding: 2px 7px; font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; }
 .swift-catalog-type { background: var(--home-tint); color: var(--home-accent); }
-.swift-catalog-template { background: var(--home-muted); color: var(--home-ink); }
+/* Dark chip: --home-muted as the fill needs the surface colour for text, not --home-ink (dark on dark). */
+.swift-catalog-template { background: var(--home-muted); color: var(--home-surface); }
 .swift-catalog-ok { background: color-mix(in srgb, #2f9e6e 14%, var(--home-surface)); color: #2f9e6e; font-family: Inter, sans-serif; font-weight: 600; }
 .swift-catalog-tokens { background: transparent; color: var(--home-muted); border: 1px dashed var(--home-border); font-family: Inter, sans-serif; }
 .swift-catalog-requires { font-size: 11px; color: var(--home-muted); line-height: 1.5; word-break: break-all; }
@@ -570,7 +581,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-board-note code { padding: 1px 5px; border-radius: 4px; background: var(--home-tint); color: var(--home-accent); font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; }
 /* 带 .swift-board 前缀压过阅读区 .prose :not(pre) > code 的内联代码底色。 */
 .swift-catalog-task { background: color-mix(in srgb, var(--task, #2f9e6e) 14%, var(--home-surface)); color: var(--task, #2f9e6e); font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; }
-.swift-catalog-task[data-task=causal_lm] { --task: var(--home-muted); background: var(--home-muted); color: var(--home-ink); }
+.swift-catalog-task[data-task=causal_lm] { --task: var(--home-muted); background: var(--home-muted); color: var(--home-surface); }
 .swift-catalog-task[data-task=reranker] { --task: #2b7f96; }
 .swift-catalog-task[data-task=seq_cls] { --task: #c2761a; }
 .swift-catalog-task[data-task=decision] { --task: #4478ac; }

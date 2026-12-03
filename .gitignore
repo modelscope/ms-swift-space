@@ -21,7 +21,10 @@ content/perf-page.json
 content/news.json
 content/site-data.json
 content/perf.json
-public/images/
+public/images/*
+# brand marks are hand-derived (icon crop of the ms-swift lockup), not produced by prepare-content.py
+!public/images/logo-mark.svg
+!public/images/logo-mark-white.svg
 public/favicon.ico
 public/favicon.svg
 public/apple-touch-icon.png
