@@ -1,7 +1,7 @@
 import { createMDX } from 'fumadocs-mdx/next';
 
-// GitHub Pages serves the site under /swift-web; local dev uses no prefix.
-// Set SITE_BASE_PATH=/swift-web for the production build (CI does this).
+// GitHub Pages serves the site under /ms-swift-space; local dev uses no prefix.
+// Set SITE_BASE_PATH=/ms-swift-space for the production build (CI does this).
 const basePath = process.env.SITE_BASE_PATH ?? '';
 
 /** @type {import('next').NextConfig} */

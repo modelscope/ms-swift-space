@@ -1,8 +1,8 @@
-# swift-web
+# ms-swift-space
 
 Static website for **SWIFT 5** and **Twinkle**, built with [Next.js](https://nextjs.org/)
 (static export) and [Fumadocs](https://fumadocs.dev/). Deployed to GitHub Pages at
-`https://modelscope.github.io/swift-web/` — no backend services.
+`https://modelscope.github.io/ms-swift-space/` — no backend services.
 
 ## Layout
 
@@ -29,7 +29,7 @@ npm run dev
 
 ```bash
 python3 scripts/prepare-content.py
-SITE_BASE_PATH=/swift-web npm run build   # outputs ./out
+SITE_BASE_PATH=/ms-swift-space npm run build   # outputs ./out
 ```
 
 `SITE_BASE_PATH` must match the GitHub Pages project path. Omit it for serving at a

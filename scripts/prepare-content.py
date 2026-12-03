@@ -76,7 +76,7 @@ def resolve_sources():
         # branch, CI or local) wins over a sibling checkout that may sit on a feature branch.
         candidates = [os.environ.get(env), WEB_ROOT / ".sources" / name]
         if name == "swift":
-            # swift-web either sits inside the ms-swift checkout or next to it (sibling layout)
+            # ms-swift-space either sits inside the ms-swift checkout or next to it (sibling layout)
             candidates += [WEB_ROOT.parent, WEB_ROOT.parent / "ms-swift"]
         else:
             sibling = {"twinkle": "twinkle", "regression": "swift5-regression-exps"}[name]

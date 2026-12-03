@@ -1,7 +1,7 @@
 // Single source of site-wide facts shared by layouts, home page and scripts.
 export const site = {
   name: 'MS-SWIFT',
-  siteUrl: 'https://modelscope.github.io/swift-web',
+  siteUrl: 'https://modelscope.github.io/ms-swift-space',
   repos: {
     swift: 'https://github.com/modelscope/ms-swift',
     twinkle: 'https://github.com/modelscope/twinkle',

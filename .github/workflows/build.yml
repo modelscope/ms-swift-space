@@ -81,7 +81,7 @@ jobs:
 
       - name: Build static site
         env:
-          SITE_BASE_PATH: /swift-web
+          SITE_BASE_PATH: /ms-swift-space
         run: npx next build
 
       - name: Upload Pages artifact
