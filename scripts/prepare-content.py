@@ -467,7 +467,7 @@ class Publisher:
             if not line.startswith("|"):
                 continue
             cells = [c.strip() for c in line.strip()[1:-1].split("|")]
-            if len(cells) != 8 or cells[0] in ("功能", "---"):
+            if len(cells) != 8 or cells[0] in ("功能", "Feature", "---"):
                 continue
             label, command, variant, tasks, tags, default_dataset, remote, example = cells
             command = command.strip("`")
@@ -506,7 +506,7 @@ class Publisher:
             return [c.strip().replace("**", "") for c in line.strip()[1:-1].split("|")]
 
         def number(value):
-            m = re.match(r"\s*(?:约\s*)?([0-9]+(?:\.[0-9]+)?)", value)
+            m = re.match(r"\s*(?:约\s*|[Aa]bout\s*|~\s*)?([0-9]+(?:\.[0-9]+)?)", value)
             return float(m.group(1)) if m else None
 
         def table_after(pred):
@@ -521,12 +521,12 @@ class Publisher:
         def insert(end, tag):
             lines[end:end] = ["", f"<{tag} />"]
 
-        block = table_after(lambda l: l.startswith("| 任务 | v4 |"))
+        block = table_after(lambda l: l.startswith(("| 任务 | v4 |", "| Task | v4 |")))
         if block:
             rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
             speed = [{"task": r[0], "v4": number(r[1]), "ray": number(r[2]), "remote": number(r[3])} for r in rows]
             insert(block[1], "SpeedChart")
-        block = table_after(lambda l: l.startswith("| 模型 | 对比 |"))
+        block = table_after(lambda l: l.startswith(("| 模型 | 对比 |", "| Model | Comparison |")))
         if block:
             rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
             deviation = [{"model": r[0], "pair": r[1], "median": number(r[2]), "max": number(r[3]), "endpoint": number(r[4])} for r in rows]
