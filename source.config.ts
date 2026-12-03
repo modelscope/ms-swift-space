@@ -4,7 +4,9 @@ import manifest from './content-sources.json';
 
 // 同一发布清单限制编译、搜索、导航和静态路由，不只隐藏 sidebar。
 function collection(dir: string, pages: string[]) {
-  const folders = [...new Set(pages.map((page) => page.split('/').slice(0, -1).join('/')))];
+  // The root meta is always included: it orders the top-level folders even when
+  // no root-level page is released.
+  const folders = [...new Set(['', ...pages.map((page) => page.split('/').slice(0, -1).join('/'))])];
   return defineDocs({
     dir,
     docs: { files: pages.flatMap((page) => [`${page}.mdx`, `${page}.zh.mdx`]) },

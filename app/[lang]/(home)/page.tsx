@@ -239,7 +239,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               ? (zh ? '与 v4 的速度对比，SFT loss 与 GRPO reward 回归曲线，以及大规模 GRPO 训练记录，数据可追溯至运行日志。' : 'Speed compared with v4, SFT loss and GRPO reward regression curves, and large-scale GRPO run records, traceable to run logs.')
               : (zh ? '性能基准结果待发布。只展示经过验证的数据，不提前给出性能数字。' : 'Benchmark results are pending. Verified measurements only. No premature performance claims.')}</p>
           </div>
-          <Link href={`${docs}performance/`} className="swift-button swift-button-outline">{zh ? '查看结果' : 'Results'}<ArrowRight size={16} /></Link>
+          <Link href={`${docs}get-started/performance/`} className="swift-button swift-button-outline">{zh ? '查看结果' : 'Results'}<ArrowRight size={16} /></Link>
         </Reveal>
       </section>
 

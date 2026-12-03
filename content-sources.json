@@ -10,6 +10,7 @@
       "get-started/docker",
       "get-started/models-and-datasets",
       "get-started/migration",
+      "get-started/performance",
       "algorithms/offline-distillation",
       "algorithms/online-rl",
       "algorithms/agentic",
@@ -19,18 +20,13 @@
       "interfaces/plugins",
       "interfaces/mp-separation",
       "interfaces/server-client",
-      "performance",
       "platforms/amd-support",
       "platforms/npu-support",
       "platforms/metax-support",
       "platforms/musa-support"
     ],
     "twinkle": [],
-    "blog": [
-      "offline-distillation",
-      "online-rl",
-      "agentic"
-    ],
+    "blog": [],
     "webui": [
       "quick-start",
       "features",

@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ComponentType } from 'react';
+import type { AnchorHTMLAttributes, ComponentType, VideoHTMLAttributes } from 'react';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { Tab, Tabs, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
@@ -8,14 +8,18 @@ import { Card, Cards } from 'fumadocs-ui/components/card';
 import { PerfReport, type PerfData } from './perf-report';
 import { DatasetCatalog, ModelCatalog } from './catalog';
 import { CliParams, CliReference, CliSearch } from './cli-reference';
-import { DeviationChart, RewardTrajectory, SpeedChart } from './perf-charts';
+import { AsyncOverlapChart, DeviationChart, GrpoSpeedChart, RewardTrajectory, SpeedChart } from './perf-charts';
 import { CommandBoard } from './scaffolds';
 import perf from '@/content/perf.json';
-
-const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+import { asset, basePath as BASE_PATH } from '@/lib/site';
 
 function ArchitectureDiagram({ src, alt }: { src: string; alt: string }) {
   return <img src={`${BASE_PATH}${src}`} alt={alt} className="w-full" />;
+}
+
+function DocumentationVideo({ src, poster, ...props }: VideoHTMLAttributes<HTMLVideoElement>) {
+  const resolve = (path?: string) => path?.startsWith('/') && !path.startsWith('//') ? asset(path) : path;
+  return <video {...props} src={typeof src === 'string' ? resolve(src) : src} poster={resolve(poster)} />;
 }
 
 function PerformanceSnapshot({ lang }: { lang: 'en' | 'zh' }) {
@@ -34,6 +38,7 @@ function withBasePath(Link: ComponentType<AnchorHTMLAttributes<HTMLAnchorElement
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   const merged: MDXComponents = {
     ...defaultMdxComponents,
+    DocumentationVideo,
     Tab,
     Tabs,
     TabsList,
@@ -54,6 +59,8 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     SpeedChart,
     DeviationChart,
     RewardTrajectory,
+    GrpoSpeedChart,
+    AsyncOverlapChart,
     ...components,
   };
   const Link = merged.a as ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>> | undefined;
