@@ -25,6 +25,11 @@ public/images/*
 # brand marks are hand-derived (icon crop of the ms-swift lockup), not produced by prepare-content.py
 !public/images/logo-mark.svg
 !public/images/logo-mark-white.svg
+# Hero art is normally generated inside ms-swift (scripts/utils/draw_hero_feather.py) and copied here by
+# prepare-content.py; those sources are not in the checkouts this site builds against, so the two
+# derivatives are kept here: background keyed out for light, gradient-mapped to the dark palette.
+!public/images/hero-feather.light.webp
+!public/images/hero-feather.dark.webp
 public/favicon.ico
 public/favicon.svg
 public/apple-touch-icon.png
