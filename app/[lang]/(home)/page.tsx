@@ -9,6 +9,7 @@ import { Reveal } from '@/components/home/reveal';
 import { CopyButton } from '@/components/home/copy';
 import { InstallPanel } from '@/components/home/install';
 import { TrainBenchMenu } from '@/components/home/trainbench-menu';
+import { HeroFeather } from '@/components/home/hero-feather';
 import { asset, citation, site } from '@/lib/site';
 import { LATEST_VERSION } from '@/lib/versions';
 import news from '@/content/news.json';
@@ -113,9 +114,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   return (
     <div id="nd-page" className="swift-home">
       <section className="swift-hero" aria-labelledby="hero-heading">
-        {/* 羽毛头图按高度等比贴在右侧、底色与区块底色一致；亮暗两张图由 .dark 切换。 */}
-        <div className="swift-hero-feather" aria-hidden="true"
-          style={{ '--hero-feather-light': `url(${asset('/images/hero-feather.light.webp')})`, '--hero-feather-dark': `url(${asset('/images/hero-feather.dark.webp')})` } as CSSProperties} />
+        <HeroFeather light={`url(${asset('/images/hero-feather.light.webp')})`} dark={`url(${asset('/images/hero-feather.dark.webp')})`} />
         <div className="swift-aurora" aria-hidden="true"><i /><i /><i /></div>
         <div className="swift-hero-grid" aria-hidden="true" />
         <div className="swift-hero-orbits" aria-hidden="true"><i /><i /><i /></div>
@@ -218,7 +217,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <p>{zh
                 ? 'twinkle-server 在 Ray Serve 上托管基础权重、优化器状态与采样引擎，计算应用按需增加副本即可线性扩展；客户端在本地 CPU 运行数据准备与训练循环，经 HTTP 发指令，多个用户共享同一基础模型、各自训练自己的 LoRA adapter。'
                 : 'twinkle-server hosts base weights, optimizer state and sampling engines on Ray Serve, and compute apps scale by adding replicas. Clients run data preparation and the training loop on local CPUs and send commands over HTTP; many users share one base model while training their own LoRA adapters.'}</p>
-              <div className="swift-workbench-tags"><span>Ray Serve</span><span>Gateway</span><span>{zh ? '多 LoRA' : 'Multi-LoRA'}</span><span>twinkle:// checkpoint</span></div>
+              <div className="swift-workbench-tags"><span>Ray Serve</span><span>Gateway</span><span>{zh ? '多 LoRA' : 'Multi-LoRA'}</span></div>
               <span className="swift-button swift-button-primary">{zh ? '查看 server-client 文档' : 'Server-client docs'}<ArrowRight size={16} /></span>
             </div>
             <div className="swift-workbench-preview">

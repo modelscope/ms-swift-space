@@ -11,5 +11,9 @@ export default async function HomeSectionLayout({
   children: ReactNode;
 }) {
   const { lang } = await params;
-  return <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }}>{children}</HomeLayout>;
+  return (
+    <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }}>
+      <div className="swift-home-scroll">{children}</div>
+    </HomeLayout>
+  );
 }
