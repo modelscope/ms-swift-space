@@ -9,7 +9,6 @@ import { Reveal } from '@/components/home/reveal';
 import { CopyButton } from '@/components/home/copy';
 import { InstallPanel } from '@/components/home/install';
 import { TrainBenchMenu } from '@/components/home/trainbench-menu';
-import { WechatQr } from '@/components/home/wechat-qr';
 import { asset, citation, site } from '@/lib/site';
 import { LATEST_VERSION } from '@/lib/versions';
 import news from '@/content/news.json';
@@ -249,12 +248,10 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <Reveal className="swift-section-heading">
           <span className="swift-eyebrow">COMMUNITY & CITATION</span>
           <h2>{zh ? '社区与引用' : 'Community and citation'}</h2>
-          <p>{zh ? '通过 GitHub，Discord 与微信群交流问题与训练方法；在研究中使用 MS-SWIFT 时请引用下方论文。' : 'Discuss issues and training methods on GitHub, Discord and WeChat; cite the paper below when using MS-SWIFT in research.'}</p>
+          <p>{zh ? '通过 GitHub 交流问题与训练方法；Discord 与微信群入口在页面右上角。在研究中使用 MS-SWIFT 时请引用下方论文。' : 'Discuss issues and training methods on GitHub; the Discord and WeChat entries sit in the top-right corner. Cite the paper below when using MS-SWIFT in research.'}</p>
           <div className="swift-community-links">
             <a href={site.repos.swift} target="_blank" rel="noreferrer"><Github size={17} />MS-SWIFT<ArrowRight size={14} /></a>
             <a href={site.repos.twinkle} target="_blank" rel="noreferrer"><Boxes size={17} />Twinkle<ArrowRight size={14} /></a>
-            <a href={site.discord} target="_blank" rel="noreferrer">Discord<ArrowRight size={14} /></a>
-            <WechatQr label={zh ? '微信群' : 'WeChat'} />
           </div>
         </Reveal>
         <Reveal className="swift-citation">
