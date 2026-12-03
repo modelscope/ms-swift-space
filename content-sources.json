@@ -1,0 +1,60 @@
+{
+  "comment": "Content baselines in content-sources.json. A source with a `commit` is locked and CI checks that exact commit out into .sources/ (update explicitly when content changes). A source without a commit follows its `branch` head: this is for external repos whose commits this repo has no reason to pin. Currently only twinkle follows main, feeding the version-less components section (docs/source_{zh,en}/Components). Every released page lives in ms-swift docs/v5/source_{zh,en}: release.docs is the docs tree, the other sections are the folders of the same name.",
+  "release": {
+    "version": "5.0.0.dev",
+    "docs": [
+      "platforms/index",
+      "get-started/quick-start",
+      "get-started/scaffolds",
+      "get-started/installation",
+      "get-started/docker",
+      "get-started/models-and-datasets",
+      "get-started/migration",
+      "algorithms/offline-distillation",
+      "algorithms/online-rl",
+      "algorithms/agentic",
+      "interfaces/cli",
+      "interfaces/custom-dataset",
+      "interfaces/template",
+      "interfaces/plugins",
+      "interfaces/mp-separation",
+      "interfaces/server-client",
+      "performance",
+      "platforms/amd-support",
+      "platforms/npu-support",
+      "platforms/metax-support",
+      "platforms/musa-support"
+    ],
+    "twinkle": [],
+    "blog": [
+      "offline-distillation",
+      "online-rl",
+      "agentic"
+    ],
+    "webui": [
+      "quick-start",
+      "features",
+      "benchmarks"
+    ],
+    "services": [
+      "modelscope",
+      "tinker"
+    ]
+  },
+  "sources": {
+    "swift": {
+      "repo": "https://github.com/modelscope/ms-swift.git",
+      "branch": "dev-swift-v5",
+      "commit": "72c9de807278d6b03061934a01d245ff822e80aa"
+    },
+    "twinkle": {
+      "repo": "https://github.com/modelscope/twinkle.git",
+      "branch": "main"
+    },
+    "regression": {
+      "repo": "https://github.com/tastelikefeet/swift5-regression-exps.git",
+      "branch": "main",
+      "commit": "2a5b889a1cc34b8f2c1d0d808c6e184bf1c8127f"
+    }
+  }
+}
