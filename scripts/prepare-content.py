@@ -211,6 +211,8 @@ SECTIONS = {
 # (lang, source folder, output suffix); zh is required, en is skipped if absent.
 LANGS = (("zh", "source_zh", ".zh"), ("en", "source_en", ""))
 DIAGRAM_RE = re.compile(r'''!\[([^\]]*)\]\((?:\.\./)+assets/([^/)"\s]+)\)''')
+VIDEO_RE = re.compile(r"<(/?)video\b[^>]*>")
+VIDEO_ASSET_RE = re.compile(r'''\b(src|poster)\s*=\s*(["'])(?:\.\./)+assets/([^/"'\s]+)\2''')
 SITE_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 
 
@@ -223,7 +225,7 @@ class Publisher:
         self.catalog = None
         self.cli_params = {"zh": [], "en": []}
         self.scaffolds = None
-        self.perf_page = None
+        self.perf_pages = {}
         self.counts = {}
 
     def source(self, lang: str, rel: str) -> Path:
@@ -287,6 +289,17 @@ class Publisher:
                     f'?v={fingerprint(self.swift, m.group(2))}" alt="{m.group(1)}" />'
                 ), text
             )
+            # 视频与封面复用图片资源的发布目录和内容指纹。
+            text = VIDEO_RE.sub(
+                lambda video: VIDEO_ASSET_RE.sub(
+                    lambda attr: (
+                        f'{attr.group(1)}={attr.group(2)}/images/v5/{attr.group(3)}'
+                        f'?v={fingerprint(self.swift, attr.group(3))}{attr.group(2)}'
+                    ), video.group(0).replace(
+                        f'<{video.group(1)}video', f'<{video.group(1)}DocumentationVideo', 1
+                    )
+                ), text
+            )
             text = self.rewrite_links(text, section, page, lang)
             if (section, page) == ("docs", "get-started/models-and-datasets"):
                 text = self.transform_catalog(text, lang)
@@ -294,7 +307,7 @@ class Publisher:
                 text = self.transform_scaffolds(text)
             if (section, page) == ("docs", "interfaces/cli"):
                 text = self.transform_cli(text, lang, section, page)
-            if (section, page) == ("docs", "performance"):
+            if (section, page) == ("docs", "get-started/performance"):
                 text = self.transform_perf_page(text, lang)
             if "editUrl:" not in text:
                 url = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/{src.relative_to(self.swift)}"
@@ -335,6 +348,9 @@ class Publisher:
                 continue
             written = [p for page in pages for p in self.publish_page(section, page)]
             folders = sorted({posixpath.dirname(page) for page in pages})
+            if section == "docs" and "" not in folders:
+                # The root meta orders the top-level folders even when no root page is released.
+                folders.append("")
             missing_meta = [f for f in folders if not self.publish_meta(section, f)]
             self.counts[section] = len(written)
             print(f"[prepare-content] {section}: {len(written)} files" + (
@@ -345,10 +361,12 @@ class Publisher:
         if self.scaffolds is not None:
             (WEB_ROOT / "content" / "scaffolds.json").write_text(json.dumps(self.scaffolds, ensure_ascii=False))
             print(f"[prepare-content] scaffolds: {len(self.scaffolds)} commands")
-        if self.perf_page:
-            (WEB_ROOT / "content" / "perf-page.json").write_text(json.dumps(self.perf_page, ensure_ascii=False))
-            print(f"[prepare-content] perf page charts: {len(self.perf_page['speed'])} speed rows, "
-                  f"{len(self.perf_page['deviation'])} deviation pairs, reward {'yes' if self.perf_page['reward'] else 'no'}")
+        if self.perf_pages:
+            (WEB_ROOT / "content" / "perf-page.json").write_text(json.dumps(self.perf_pages, ensure_ascii=False))
+            for lang, perf in self.perf_pages.items():
+                print(f"[prepare-content] perf page charts ({lang}): {len(perf['speed'])} speed rows, "
+                      f"{len(perf['deviation'])} deviation pairs, reward {'yes' if perf['reward'] else 'no'}, "
+                      f"grpo {len(perf['grpo'] or [])} arms, async {'yes' if perf['async'] else 'no'}")
         total = sum(len(g["items"]) for g in cli.get("zh", []))
         print(f"[prepare-content] catalog: {len(self.catalog['models'])} models, "
               f"{len(self.catalog['datasets'])} datasets; cli params (zh): {len(cli.get('zh', []))} groups, {total} items")
@@ -498,9 +516,12 @@ class Publisher:
     # -- performance page --------------------------------------------------------
 
     def transform_perf_page(self, text: str, lang: str):
-        """Turn the speed, deviation and 122B reward tables into chart data next to them."""
+        """Put a chart component before each data table: charts lead, tables stay as detail.
+
+        Data is kept per language so the en pass no longer overwrites the zh chart labels.
+        """
         lines = text.split("\n")
-        speed, deviation, reward = [], [], None
+        speed, deviation, reward, grpo, async_idle = [], [], None, [], None
 
         def cells(line):
             return [c.strip().replace("**", "") for c in line.strip()[1:-1].split("|")]
@@ -518,27 +539,45 @@ class Publisher:
                     return i, j
             return None
 
-        def insert(end, tag):
-            lines[end:end] = ["", f"<{tag} />"]
+        def insert(pos, tag):
+            lines[pos:pos] = ["", f"<{tag} />", ""]
 
         block = table_after(lambda l: l.startswith(("| 任务 | v4 |", "| Task | v4 |")))
         if block:
             rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
             speed = [{"task": r[0], "v4": number(r[1]), "ray": number(r[2]), "remote": number(r[3])} for r in rows]
-            insert(block[1], "SpeedChart")
+            insert(block[0], "SpeedChart")
         block = table_after(lambda l: l.startswith(("| 模型 | 对比 |", "| Model | Comparison |")))
         if block:
             rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
             deviation = [{"model": r[0], "pair": r[1], "median": number(r[2]), "max": number(r[3]), "endpoint": number(r[4])} for r in rows]
-            insert(block[1], "DeviationChart")
+            insert(block[0], "DeviationChart")
+        block = table_after(lambda l: l.startswith(("| 形态 | 稳态步时", "| Mode | Steady step time")))
+        if block:
+            for line in lines[block[0] + 2 : block[1]]:
+                r = cells(line)
+                m = re.match(r"([0-9]+(?:\.[0-9]+)?)(?:\s*±\s*([0-9]+(?:\.[0-9]+)?))?", r[1])
+                if m is None:
+                    fail(f"invalid GRPO step time: {r[1]}")
+                grpo.append({"mode": r[0], "seconds": float(m.group(1)),
+                             "std": float(m.group(2)) if m.group(2) else None,
+                             "tokens": number(r[2]), "length": number(r[3]),
+                             "accuracy": number(r[4]) if len(r) > 4 else None})
+            insert(block[0], "GrpoSpeedChart")
+        block = table_after(lambda l: l.startswith(("| 指标 | v5 同步 |", "| Metric | v5 sync |")))
+        if block:
+            r = cells(lines[block[0] + 2])
+            async_idle = {"sync": number(r[1]), "async": number(r[2])}
+            insert(block[0], "AsyncOverlapChart")
         block = table_after(lambda l: l.startswith("| steps |"))
         if block:
             labels = cells(lines[block[0]])[1:]
             values = cells(lines[block[0] + 2])[1:]
             reward = [{"label": a, "value": float(b)} for a, b in zip(labels, values)]
-            insert(block[1], "RewardTrajectory")
+            insert(block[0], "RewardTrajectory")
         if speed:
-            self.perf_page = {"speed": speed, "deviation": deviation, "reward": reward}
+            self.perf_pages[lang] = {"speed": speed, "deviation": deviation, "reward": reward,
+                                     "grpo": grpo or None, "async": async_idle}
         return "\n".join(lines)
 
     # -- cli page ----------------------------------------------------------------
@@ -992,10 +1031,10 @@ def extract_news(swift: Path):
 
 
 def fingerprint(swift: Path, name: str) -> str:
-    """First 12 hex chars of a diagram asset's sha256 (ms-swift docs/v5/assets/<name>)."""
+    """文档资源的 SHA-256 前 12 位，用于发布 URL 的缓存更新。"""
     path = swift / "docs/v5/assets" / name
     if not path.is_file():
-        fail(f"diagram asset missing: {path} (regenerate it under ms-swift scripts/utils)")
+        fail(f"documentation asset missing: {path}")
     return sha256(path.read_bytes()).hexdigest()[:12]
 
 
@@ -1050,10 +1089,10 @@ def copy_assets(swift: Path):
     diagrams.mkdir(parents=True, exist_ok=True)
     # Every svg under docs/v5/assets is a site diagram; pages reference them via
     # ../../assets/<name> (rewritten to /images/v5/<name> in Publisher.publish_page).
-    # Animated gifs (dataflow walkthroughs) and png screenshots (UI pages) ride the same path.
+    # GIF、PNG 截图和 MP4 录屏共用此发布目录。
     assets = swift / "docs/v5/assets"
     copied = 0
-    for pattern in ("*.svg", "*.gif", "*.png"):
+    for pattern in ("*.svg", "*.gif", "*.png", "*.mp4"):
         for src in sorted(assets.glob(pattern)):
             shutil.copy2(src, diagrams / src.name)
             copied += 1
@@ -1320,6 +1359,9 @@ def strip_private(value):
         return {k: strip_private(v) for k, v in value.items() if k not in PRIVATE_KEYS}
     if isinstance(value, list):
         return [strip_private(v) for v in value]
+    if isinstance(value, str):
+        # 保留网络存储对加载时间的影响，不发布内部挂载名称。
+        return value.replace("nas3", "network storage")
     return value
 
 
