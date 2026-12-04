@@ -1,5 +1,3 @@
-// Copyright (c) ModelScope Contributors. All rights reserved.
-
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import {
@@ -129,7 +127,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             {zh ? <>欢迎使用 <span className="swift-keep">MS-SWIFT</span> 5</> : <>Meet <span className="swift-keep">MS-SWIFT</span> 5</>}
           </h1>
           <p className="swift-hero-description">
-            {zh ? 'Day0 支持新模型的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support for new models and a complete training toolchain out of the box.'}
+            {zh ? 'Day0 支持的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support and a complete training toolchain out of the box.'}
           </p>
           <div className="swift-hero-actions">
             <Link href={`${docs}get-started/quick-start/`} className="swift-button swift-button-primary">

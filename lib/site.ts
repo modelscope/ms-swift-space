@@ -14,7 +14,7 @@ export const site = {
   // First page of each section (docs/v5/source_zh/<section>/meta.json order); these
   // sections have no index page, so every entry link goes straight to this page.
   sections: {
-    docs: { entry: 'interfaces/cli' },
+    docs: { entry: 'get-started/quick-start' },
     webui: { entry: 'quick-start' },
     services: { entry: 'modelscope' },
     components: { entry: 'dataset/dataset' },
