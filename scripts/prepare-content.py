@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare static site content from locked source repositories.
+"""按 content-sources.json 指定的公开仓库生成静态站点内容。
 
 Outputs (all regenerated on every run, never hand-edited):
   content/docs/5.0.0.dev/**   docs section (from ms-swift docs/v5/source_{zh,en})
@@ -10,7 +10,6 @@ Outputs (all regenerated on every run, never hand-edited):
   content/scaffolds.json     command / variant / template entries parsed from the scaffolds page
   content/news.json           first News item of each README
   content/site-data.json      model registry / listed-model counts + source commits
-  content/perf.json           validated perf snapshot or {status: pending}
                                   (script-made images under docs/v5/assets come from ms-swift
                                   scripts/utils, run by hand; hero-feather 派生图跟踪在本仓)
   public/images/**            community/brand assets from ms-swift asset/
@@ -20,10 +19,9 @@ pages of each section. Source pages stay plain markdown (tables, lists) so IDE
 previews and GitHub render them; the long reference lists are converted here into
 components that read the generated JSON and offer search.
 
-Source baselines are locked in content-sources.json. Local dev reads sibling
-checkouts (override with SWIFT_REPO_DIR / TWINKLE_REPO_DIR / REGRESSION_DIR);
-CI checks out the locked commits into .sources/ first. A HEAD mismatch is an
-error unless ALLOW_DIRTY_SOURCES=1 (local iteration only).
+内容源均跟随 content-sources.json 中所选分支的最新提交。
+本地使用同级仓库，可通过 SWIFT_REPO_DIR / TWINKLE_REPO_DIR 覆盖；
+CI 先检出所选分支到 .sources/。ALLOW_DIRTY_SOURCES=1 仅用于验证本地未提交改动。
 """
 
 import os
@@ -59,7 +57,6 @@ def source_dirty(repo, name):
     paths = {
         "swift": ["docs/v5", "asset", "swift/dev/model/loader", "README.md", "README_CN.md"],
         "twinkle": ["docs"],
-        "regression": ["perf_bench_20261124", "PERF_BENCH_20261124.md"],
     }[name]
     return bool(subprocess.run(
         ["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=all", "--", *paths],
@@ -71,7 +68,7 @@ def resolve_sources():
     manifest = json.loads((WEB_ROOT / "content-sources.json").read_text())
     roots = {}
     for name, spec in manifest["sources"].items():
-        env = {"swift": "SWIFT_REPO_DIR", "twinkle": "TWINKLE_REPO_DIR", "regression": "REGRESSION_DIR"}[name]
+        env = {"swift": "SWIFT_REPO_DIR", "twinkle": "TWINKLE_REPO_DIR"}[name]
         # A source without a commit follows its branch head; `.sources/<name>` (a clone of that
         # branch, CI or local) wins over a sibling checkout that may sit on a feature branch.
         candidates = [os.environ.get(env), WEB_ROOT / ".sources" / name]
@@ -79,9 +76,9 @@ def resolve_sources():
             # ms-swift-space either sits inside the ms-swift checkout or next to it (sibling layout)
             candidates += [WEB_ROOT.parent, WEB_ROOT.parent / "ms-swift"]
         else:
-            sibling = {"twinkle": "twinkle", "regression": "swift5-regression-exps"}[name]
+            sibling = {"twinkle": "twinkle"}[name]
             candidates += [WEB_ROOT.parent / sibling, WEB_ROOT.parent / name]
-        marker = {"swift": "swift/version.py", "twinkle": "docs/source_en/index.rst", "regression": "BASELINE.md"}[name]
+        marker = {"swift": "swift/version.py", "twinkle": "docs/source_en/index.rst"}[name]
         root = next((Path(c) for c in candidates if c and Path(c).exists() and (Path(c) / marker).exists()), None)
         if root is None:
             fail(f'source repo "{name}" not found; set {env} or checkout into .sources/{name}')
@@ -225,7 +222,6 @@ class Publisher:
         self.catalog = None
         self.cli_params = {"zh": [], "en": []}
         self.scaffolds = None
-        self.perf_pages = {}
         self.counts = {}
 
     def source(self, lang: str, rel: str) -> Path:
@@ -307,8 +303,6 @@ class Publisher:
                 text = self.transform_scaffolds(text)
             if (section, page) == ("docs", "interfaces/cli"):
                 text = self.transform_cli(text, lang, section, page)
-            if (section, page) == ("docs", "get-started/performance"):
-                text = self.transform_perf_page(text, lang)
             if "editUrl:" not in text:
                 url = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/{src.relative_to(self.swift)}"
                 text = re.sub(r"^---\n", f"---\neditUrl: {url}\n", text, count=1)
@@ -361,12 +355,6 @@ class Publisher:
         if self.scaffolds is not None:
             (WEB_ROOT / "content" / "scaffolds.json").write_text(json.dumps(self.scaffolds, ensure_ascii=False))
             print(f"[prepare-content] scaffolds: {len(self.scaffolds)} commands")
-        if self.perf_pages:
-            (WEB_ROOT / "content" / "perf-page.json").write_text(json.dumps(self.perf_pages, ensure_ascii=False))
-            for lang, perf in self.perf_pages.items():
-                print(f"[prepare-content] perf page charts ({lang}): {len(perf['speed'])} speed rows, "
-                      f"{len(perf['deviation'])} deviation pairs, reward {'yes' if perf['reward'] else 'no'}, "
-                      f"grpo {len(perf['grpo'] or [])} arms, async {'yes' if perf['async'] else 'no'}")
         total = sum(len(g["items"]) for g in cli.get("zh", []))
         print(f"[prepare-content] catalog: {len(self.catalog['models'])} models, "
               f"{len(self.catalog['datasets'])} datasets; cli params (zh): {len(cli.get('zh', []))} groups, {total} items")
@@ -512,73 +500,6 @@ class Publisher:
             fail("scaffold table has no rows")
         self.scaffolds = entries
         return text[: begin + len(self.BOARD_BEGIN)] + "\n<CommandBoard />\n" + text[end:]
-
-    # -- performance page --------------------------------------------------------
-
-    def transform_perf_page(self, text: str, lang: str):
-        """Put a chart component before each data table: charts lead, tables stay as detail.
-
-        Data is kept per language so the en pass no longer overwrites the zh chart labels.
-        """
-        lines = text.split("\n")
-        speed, deviation, reward, grpo, async_idle = [], [], None, [], None
-
-        def cells(line):
-            return [c.strip().replace("**", "") for c in line.strip()[1:-1].split("|")]
-
-        def number(value):
-            m = re.match(r"\s*(?:约\s*|[Aa]bout\s*|~\s*)?([0-9]+(?:\.[0-9]+)?)", value)
-            return float(m.group(1)) if m else None
-
-        def table_after(pred):
-            for i, line in enumerate(lines):
-                if line.startswith("|") and pred(line):
-                    j = i
-                    while j < len(lines) and lines[j].startswith("|"):
-                        j += 1
-                    return i, j
-            return None
-
-        def insert(pos, tag):
-            lines[pos:pos] = ["", f"<{tag} />", ""]
-
-        block = table_after(lambda l: l.startswith(("| 任务 | v4 |", "| Task | v4 |")))
-        if block:
-            rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
-            speed = [{"task": r[0], "v4": number(r[1]), "ray": number(r[2]), "remote": number(r[3])} for r in rows]
-            insert(block[0], "SpeedChart")
-        block = table_after(lambda l: l.startswith(("| 模型 | 对比 |", "| Model | Comparison |")))
-        if block:
-            rows = [cells(l) for l in lines[block[0] + 2 : block[1]]]
-            deviation = [{"model": r[0], "pair": r[1], "median": number(r[2]), "max": number(r[3]), "endpoint": number(r[4])} for r in rows]
-            insert(block[0], "DeviationChart")
-        block = table_after(lambda l: l.startswith(("| 形态 | 稳态步时", "| Mode | Steady step time")))
-        if block:
-            for line in lines[block[0] + 2 : block[1]]:
-                r = cells(line)
-                m = re.match(r"([0-9]+(?:\.[0-9]+)?)(?:\s*±\s*([0-9]+(?:\.[0-9]+)?))?", r[1])
-                if m is None:
-                    fail(f"invalid GRPO step time: {r[1]}")
-                grpo.append({"mode": r[0], "seconds": float(m.group(1)),
-                             "std": float(m.group(2)) if m.group(2) else None,
-                             "tokens": number(r[2]), "length": number(r[3]),
-                             "accuracy": number(r[4]) if len(r) > 4 else None})
-            insert(block[0], "GrpoSpeedChart")
-        block = table_after(lambda l: l.startswith(("| 指标 | v5 同步 |", "| Metric | v5 sync |")))
-        if block:
-            r = cells(lines[block[0] + 2])
-            async_idle = {"sync": number(r[1]), "async": number(r[2])}
-            insert(block[0], "AsyncOverlapChart")
-        block = table_after(lambda l: l.startswith("| steps |"))
-        if block:
-            labels = cells(lines[block[0]])[1:]
-            values = cells(lines[block[0] + 2])[1:]
-            reward = [{"label": a, "value": float(b)} for a, b in zip(labels, values)]
-            insert(block[0], "RewardTrajectory")
-        if speed:
-            self.perf_pages[lang] = {"speed": speed, "deviation": deviation, "reward": reward,
-                                     "grpo": grpo or None, "async": async_idle}
-        return "\n".join(lines)
 
     # -- cli page ----------------------------------------------------------------
 
@@ -1000,7 +921,7 @@ def import_components(twinkle: Path, commit: str):
 
 
 # ---------------------------------------------------------------------------
-# News / site data / assets / perf
+# News / site data / assets
 # ---------------------------------------------------------------------------
 
 
@@ -1102,278 +1023,6 @@ def copy_assets(swift: Path):
     print(f"[prepare-content] assets copied ({copied} diagrams)")
 
 
-# 每条曲线固定到已完成的运行；不混入 ga8 或 premerge 对照。
-PERF_CHAINS = {
-    ("Qwen3.5-4B", "sft"): {
-        "v4": "B4_sft_v4_full.metrics.jsonl", "v5-ray": "B4_sft_v5_ray_full.metrics.jsonl",
-        "v5-remote": "B4_sft_v5_remote_ga16.metrics.jsonl",
-    },
-    ("Qwen3.5-35B-A3B", "sft"): {
-        "v4": "B35_sft_v4.metrics.jsonl", "v5-ray": "B35_sft_v5_ray.metrics.jsonl",
-        "v5-remote": "B35_sft_v5_remote.metrics.jsonl",
-    },
-    ("Qwen3.5-4B", "grpo"): {
-        "v4": "B4_grpo_v4_colocate.metrics.jsonl", "v5-ray": "B4_grpo_v5_ray.metrics.jsonl",
-        "v5-remote": "B4_grpo_v5_remote.metrics.jsonl",
-    },
-    ("Qwen3.5-35B-A3B", "grpo"): {
-        "v4": "B35_grpo_v4_colocate.metrics.jsonl", "v5-ray": "B35_grpo_v5_ray.metrics.jsonl",
-        "v5-remote": "B35_grpo_v5_remote.metrics.jsonl",
-    },
-    ("Qwen3.5-35B-A3B", "router_replay_R2"): {"v5-ray": "B35_router_replay_v5_ray.metrics.jsonl"},
-    ("Qwen3.5-35B-A3B", "router_replay_R3"): {"v5-remote": "B35_router_replay_v5_remote_R3.metrics.jsonl"},
-    ("autotrust/JEV-9B", "decision"): {
-        "v4": "JEV_decision_v4.logging.jsonl", "v5-ray": "JEV_decision_v5_ray.metrics.jsonl",
-        "v5-remote": "JEV_decision_v5_remote.metrics.jsonl",
-    },
-}
-
-
-class PerfSnapshot:
-    """将实验仓的现有表格、分任务 JSON 和逐步记录整理为站点数据。"""
-
-    def __init__(self, regression):
-        self.root = regression
-        self.batch = regression / "perf_bench_20261124"
-        self.results = self.batch / "results"
-        self.commit = git_head(regression)
-
-    def source(self, path):
-        return f"https://github.com/tastelikefeet/swift5-regression-exps/blob/{self.commit}/{path.relative_to(self.root)}"
-
-    def read_json(self, name):
-        return json.loads((self.results / name).read_text())
-
-    @staticmethod
-    def number(text):
-        match = re.search(r"[0-9]+(?:\.[0-9]+)?", text)
-        return float(match.group()) if match else None
-
-    def speed_rows(self):
-        path = self.results / "speed_table.md"
-        sections = {
-            "4B-sft": ("Qwen3.5-4B", "sft"), "35B-A3B-sft": ("Qwen3.5-35B-A3B", "sft"),
-            "4B-grpo": ("Qwen3.5-4B", "grpo"), "35B-A3B-grpo": ("Qwen3.5-35B-A3B", "grpo"),
-            "35B-A3B-router_replay": ("Qwen3.5-35B-A3B", "router_replay"),
-            "JEV-decision": ("autotrust/JEV-9B", "decision"),
-        }
-        rows = []
-        for block in re.split(r"(?m)^## ", path.read_text())[1:]:
-            heading, _, body = block.partition("\n")
-            key = next((v for prefix, v in sections.items() if heading.startswith(prefix + "（")), None)
-            if key is None:
-                continue
-            model, task = key
-            for line in body.splitlines():
-                if not line.startswith("| v"):
-                    continue
-                cells = [c.strip().replace("**", "") for c in line.strip().strip("|").split("|")]
-                mode = next((m for m in ("v5-remote", "v5-ray", "v4") if cells[0].startswith(m)), None)
-                if mode is None or len(cells) < 3:
-                    fail(f"invalid performance table row: {line}")
-                row_task = task
-                timing = "steady_step" if task == "sft" else "recorded_step"
-                if task == "grpo":
-                    timing = "full_cycle_mean" if mode == "v4" else (
-                        "trainer_compute" if model == "Qwen3.5-4B" else "recorded_step")
-                if task == "router_replay":
-                    row_task += "_R3" if mode == "v5-remote" else "_R2"
-                    timing = "server_compute" if mode == "v5-remote" else "recorded_step"
-                step, wall = self.number(cells[1]), None
-                if task == "decision":
-                    timing = "full_cycle_mean" if mode == "v4" else "steady_step"
-                    if mode == "v5-remote":
-                        step, wall, timing = None, self.number(cells[1]), "total_only"
-                if task == "sft":
-                    wall = self.number(cells[2])
-                runtime_match = re.search(r"runtime\s*([0-9.]+)", cells[1])
-                if runtime_match:
-                    wall = float(runtime_match.group(1))
-                std_match = re.search(r"±\s*([0-9.]+)", cells[1])
-                rows.append({
-                    "model": model, "task": row_task, "mode": mode,
-                    "step_wall_clock_s": step, "tokens_per_s": None, "wall_time_s": wall,
-                    "std_s": float(std_match.group(1)) if std_match else None,
-                    "timing": timing, "timing_note": " · ".join(cells[1:]),
-                    "source_log": self.source(path), "config": heading,
-                    "window": "steps 6–30" if task == "sft" else "source-specific window",
-                })
-        speed = self.read_json("speed_4B_sft.json")
-        remote = self.read_json("curve_data/B35_grpo_v5_remote_summary.json")
-        for row in rows:
-            if row["model"] == "Qwen3.5-4B" and row["task"] == "sft" and row["mode"] != "v5-remote":
-                prefix = "v4" if row["mode"] == "v4" else "v5_ray"
-                row["step_wall_clock_s"] = speed[f"{prefix}_steady_s_it"]
-                row["std_s"] = speed[f"{prefix}_steady_std"]
-                if row["mode"] == "v5-ray":
-                    row["tokens_per_s"] = speed["v5_tokens_per_s"]
-            if (row["model"], row["task"], row["mode"]) == ("Qwen3.5-35B-A3B", "grpo", "v5-remote"):
-                row.update(step_wall_clock_s=remote["steady_s_per_it_mean"], std_s=remote["steady_s_per_it_std"],
-                           first_step_s=remote["step1_elapse_s"], elapsed_s=remote["total_elapse_s"],
-                           source_log=self.source(self.results / "curve_data/B35_grpo_v5_remote_summary.json"))
-            if row["task"] == "grpo" and row["model"] == "Qwen3.5-4B" and row["mode"] == "v5-remote":
-                # 表格计时不绑定到最新奖励重跑；只展示来源，不推断最新运行时延。
-                row["timing_note"] += " · timing record differs from the latest reward rerun"
-        if not rows:
-            fail("completed speed_table.md contains no recognized rows")
-        return rows
-
-    def curve_records(self):
-        import math
-
-        curves, stability = [], []
-        for (model, task), chains in PERF_CHAINS.items():
-            metrics = {m: [] for m in ("loss", "reward", "grad_norm", "approx_kl", "ratio_oob_low")}
-            for mode, filename in chains.items():
-                path = self.results / "curve_data" / filename
-                records = {}
-                for line in path.read_text().splitlines():
-                    if not line.strip():
-                        continue
-                    record = json.loads(line)
-                    if "train_runtime" in record or "log_history" in record:
-                        continue
-                    # 归档中同时有精简行和原始 trainer 行，统一明确的指标别名。
-                    for metric, source in (("reward", "train/total_reward"),
-                                           ("approx_kl", "train/approx_kl"),
-                                           ("ratio_oob_low", "train/ratio_oob_low")):
-                        if metric not in record and source in record:
-                            record[metric] = record[source]
-                    step = record.get("step")
-                    if step is None and "global_step/max_steps" in record:
-                        step = int(record["global_step/max_steps"].split("/")[0])
-                    if step is None:
-                        continue  # 汇总行不是额外更新。
-                    if isinstance(step, bool) or not isinstance(step, (int, float)) or not math.isfinite(step) or step <= 0:
-                        fail(f"invalid optimizer step in {path}")
-                    if step in records:
-                        fail(f"duplicate optimizer step {step} in {path}")
-                    records[step] = record
-                if not records:
-                    fail(f"empty performance curve: {path}")
-                summary = {"model": model, "task": task, "mode": mode, "steps": len(records),
-                           "source": self.source(path)}
-                for metric in metrics:
-                    points = []
-                    for step, record in sorted(records.items()):
-                        value = record.get(metric)
-                        if value is None:
-                            continue
-                        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-                            fail(f"non-finite {metric} at step {step} in {path}")
-                        points.append([step, value])
-                    if points:
-                        metrics[metric].append({"mode": mode, "points": points, "source": self.source(path)})
-                        summary[metric] = {"first": points[0][1], "last": points[-1][1],
-                                           "min": min(p[1] for p in points), "max": max(p[1] for p in points)}
-                        if metric == "reward":
-                            summary[metric].update(early_mean=sum(p[1] for p in points[:5]) / len(points[:5]),
-                                                   late_mean=sum(p[1] for p in points[-5:]) / len(points[-5:]))
-                stability.append(summary)
-            curves.extend({"model": model, "task": task, "metric": metric, "series": series}
-                          for metric, series in metrics.items() if series)
-        return curves, stability
-
-    def verdicts(self):
-        import math
-
-        pairs = []
-        verdict_file = self.results / "regression_verdict.md"
-        b4_section = next((block for block in re.split(r"(?m)^## ", verdict_file.read_text())[1:]
-                           if block.startswith("4B-sft（")), None)
-        if b4_section is None:
-            fail("missing 4B SFT verdict section")
-
-        def table_verdict(label):
-            matches = []
-            for line in b4_section.splitlines():
-                if not line.startswith("|"):
-                    continue
-                cells = [c.strip().replace("**", "") for c in line.strip().strip("|").split("|")]
-                if cells[0] == label:
-                    matches.append(cells)
-            if len(matches) != 1 or len(matches[0]) != 6:
-                fail(f"missing or ambiguous SFT verdict: {label}")
-            cells = matches[0]
-            verdict = re.match(r"^(PASS|FAIL)(?:\b|（)", cells[5])
-            endpoint = self.number(cells[4])
-            if verdict is None or endpoint is None:
-                fail(f"incomplete SFT verdict: {label}")
-            return endpoint, verdict.group(1)
-
-        def add(model, a, b, median, endpoint, name, verdict, verdict_source=None):
-            if verdict not in ("PASS", "FAIL"):
-                fail(f"missing completed SFT verdict in {name}")
-            for value in (median, endpoint):
-                if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
-                    fail(f"invalid SFT deviation in {name}")
-            source = self.source(self.results / "curve_data" / name)
-            pairs.append({"model": model, "task": "sft", "a": a, "b": b,
-                          "median_rel_dev": median / 100, "endpoint_rel_dev": endpoint / 100,
-                          "verdict": verdict, "source": source, "verdict_source": verdict_source or source})
-
-        b4 = self.read_json("curve_data/B4_sft_full_deviation.json")
-        _, verdict = table_verdict("v4 vs v5-ray")
-        add("Qwen3.5-4B", "v4", "v5-ray", b4["median_rel_dev_pct"], b4["endpoint_rel_diff_pct"],
-            "B4_sft_full_deviation.json", verdict, self.source(verdict_file))
-        align = self.read_json("curve_data/B4_sft_remote_ga16_align.json")
-        # 终点百分比和判词采用原记录定义，不在站点重新选择 denominator 或推断 PASS。
-        for mode, prefix in (("v4", "v4"), ("v5-ray", "ray")):
-            deviation, verdict = table_verdict(f"{mode} vs v5-remote(ga16)")
-            add("Qwen3.5-4B", mode, "v5-remote", align[f"{prefix}_vs_ga16_median_pct"], deviation,
-                "B4_sft_remote_ga16_align.json", verdict, self.source(verdict_file))
-            pairs[-1]["endpoint_source"] = self.source(verdict_file)
-        b35 = self.read_json("curve_data/B35_sft_v4_vs_v5ray_deviation.json")
-        add("Qwen3.5-35B-A3B", "v4", "v5-ray", b35["median_dev_pct"], b35["endpoint_dev_pct"],
-            "B35_sft_v4_vs_v5ray_deviation.json", b35.get("verdict"))
-        remote = self.read_json("curve_data/B35_sft_v5_remote_deviation.json")
-        for mode, key in (("v4", "remote_vs_v4"), ("v5-ray", "remote_vs_v5ray")):
-            stats = remote[key]
-            add("Qwen3.5-35B-A3B", mode, "v5-remote", stats["median"], stats["endpoint"],
-                "B35_sft_v5_remote_deviation.json", remote.get("verdict"))
-        return pairs
-
-    def build(self):
-        rows = self.speed_rows()
-        curves, stability = self.curve_records()
-        lock = json.loads((self.batch / "version_lock.json").read_text())
-        return {
-            "status": "ready", "table": {"rows": rows, "commit": self.commit},
-            "curve_data": {"curves": curves}, "stability": stability,
-            "regression_verdict": {"pairs": self.verdicts()},
-            "self_control": self.read_json("curve_data/B4_sft_v5_self_control.json"),
-            "protocol": {"gpu": lock["gpu"], "baseline_commits": {
-                name: lock[name] for name in ("ms_swift", "twinkle", "mcore_bridge")},
-                "sources": [self.source(self.root / "PERF_BENCH_20261124.md"),
-                            self.source(self.batch / "version_lock.json"),
-                            self.source(self.results / "regression_verdict.md")]},
-        }
-
-
-# The experiment repository is private: the public site publishes the numbers, never
-# the file links or commit hashes that point back into it.
-PRIVATE_KEYS = {"source", "source_log", "verdict_source", "endpoint_source", "commit", "baseline_commits", "sources"}
-
-
-def strip_private(value):
-    if isinstance(value, dict):
-        return {k: strip_private(v) for k, v in value.items() if k not in PRIVATE_KEYS}
-    if isinstance(value, list):
-        return [strip_private(v) for v in value]
-    if isinstance(value, str):
-        # 保留网络存储对加载时间的影响，不发布内部挂载名称。
-        return value.replace("nas3", "network storage")
-    return value
-
-
-def prepare_perf(regression: Path):
-    out = strip_private(PerfSnapshot(regression).build())
-    text = json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False)
-    assert "swift5-regression-exps" not in text, "private experiment paths leaked into perf.json"
-    (WEB_ROOT / "content/perf.json").write_text(text)
-    print(f"[prepare-content] perf: {out['status']}")
-
-
 def main():
     roots, manifest = resolve_sources()
     release = manifest["release"]
@@ -1389,7 +1038,6 @@ def main():
     extract_news(roots["swift"])
     site_data(roots["swift"], roots)
     copy_assets(roots["swift"])
-    prepare_perf(roots["regression"])
     print("[prepare-content] done")
 
 

@@ -33,10 +33,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Content sources live in content-sources.json. A source with a `commit` is checked
-      # out at that exact commit; one without follows its `branch` head (twinkle: the
-      # component reference tracks main, and the build records the commit it used).
-      - name: Read locked sources
+      # 内容源由 content-sources.json 指定，当前均跟随所选分支的最新提交。
+      # 默认 main；未达到 ms-swift 5.0 / twinkle 1.0 时使用 dev-swift-v5。
+      - name: Read content sources
         id: sources
         run: |
           python3 - <<'EOF'
@@ -56,22 +55,13 @@ jobs:
           path: .sources/swift
           fetch-depth: 1
 
-      - name: Checkout twinkle (component reference docs, main head)
+      - name: Checkout twinkle (component reference docs, branch head)
         uses: actions/checkout@v4
         with:
           repository: modelscope/twinkle
           ref: ${{ steps.sources.outputs.twinkle_ref }}
           path: .sources/twinkle
           fetch-depth: 1
-
-      - name: Checkout regression results (perf data)
-        uses: actions/checkout@v4
-        with:
-          repository: tastelikefeet/swift5-regression-exps
-          ref: ${{ steps.sources.outputs.regression_ref }}
-          path: .sources/regression
-          fetch-depth: 1
-          token: ${{ secrets.CONTENT_REPO_TOKEN || github.token }}
 
       - name: Install dependencies
         run: npm ci

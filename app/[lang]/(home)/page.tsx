@@ -14,7 +14,6 @@ import { asset, citation, site } from '@/lib/site';
 import { LATEST_VERSION } from '@/lib/versions';
 import news from '@/content/news.json';
 import siteData from '@/content/site-data.json';
-import perf from '@/content/perf.json';
 
 // README 的行内标记只用到链接、反引号与粗体三类：链接按来源归位，代码与强调不再把符号显示给读者。
 function NewsText({ markdown }: { markdown: string }) {
@@ -239,9 +238,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           <span className="swift-performance-icon"><GitBranch size={22} /></span>
           <div><span className="swift-eyebrow">PERFORMANCE & REGRESSION</span>
             <h2>{zh ? '可靠性与性能测试' : 'Reliability and performance'}</h2>
-            <p>{perf.status === 'ready'
-              ? (zh ? '与 v4 的速度对比，SFT loss 与 GRPO reward 回归曲线，以及大规模 GRPO 训练记录，数据可追溯至运行日志。' : 'Speed compared with v4, SFT loss and GRPO reward regression curves, and large-scale GRPO run records, traceable to run logs.')
-              : (zh ? '性能基准结果待发布。只展示经过验证的数据，不提前给出性能数字。' : 'Benchmark results are pending. Verified measurements only. No premature performance claims.')}</p>
+            <p>{zh ? 'GRPO 吞吐、122B MoE 多机训练，以及与 v4 的训练结果对照，均为已完成的实测结果。' : 'GRPO throughput, multi-node 122B MoE training, and training-result comparisons with v4, all from completed runs.'}</p>
           </div>
           <Link href={`${docs}get-started/performance/`} className="swift-button swift-button-outline">{zh ? '查看结果' : 'Results'}<ArrowRight size={16} /></Link>
         </Reveal>

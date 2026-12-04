@@ -1,5 +1,5 @@
 {
-  "comment": "Content baselines in content-sources.json. A source with a `commit` is locked and CI checks that exact commit out into .sources/ (update explicitly when content changes). A source without a commit follows its `branch` head: this is for external repos whose commits this repo has no reason to pin. Currently only twinkle follows main, feeding the version-less components section (docs/source_{zh,en}/Components). Every released page lives in ms-swift docs/v5/source_{zh,en}: release.docs is the docs tree, the other sections are the folders of the same name.",
+  "comment": "内容源均跟随所选 branch 的最新提交，不锁定 commit。分支默认使用 main；若 main 尚未达到 ms-swift 5.0 / twinkle 1.0，则使用 dev-swift-v5（目前 main 分别为 4.7 / 0.4）。发布页来自 ms-swift docs/v5/source_{zh,en}：release.docs 为文档树，其余栏目对应同名目录。",
   "release": {
     "version": "5.0.0.dev",
     "docs": [
@@ -40,17 +40,11 @@
   "sources": {
     "swift": {
       "repo": "https://github.com/modelscope/ms-swift.git",
-      "branch": "dev-swift-v5",
-      "commit": "f354ef8992e9f38424e93b4f61daf08fd6fc5f6b"
+      "branch": "dev-swift-v5"
     },
     "twinkle": {
       "repo": "https://github.com/modelscope/twinkle.git",
-      "branch": "main"
-    },
-    "regression": {
-      "repo": "https://github.com/tastelikefeet/swift5-regression-exps.git",
-      "branch": "main",
-      "commit": "1ee6efe60bae1160cf185e43dfded52037f4e62b"
+      "branch": "dev-swift-v5"
     }
   }
 }
