@@ -1,10 +1,12 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { QrCode } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
 import { asset } from '@/lib/site';
 
-// Popover 负责边界避让、点击外部关闭、Escape 与焦点恢复，窄屏不会被二维码撑开。
+// Popover handles collision avoidance, dismissal and focus restoration.
 export function WechatQr({ label, className, children, side = 'top', title }: {
   label: string; className?: string; children?: React.ReactNode; side?: 'top' | 'bottom'; title?: string;
 }) {
@@ -19,7 +21,7 @@ export function WechatQr({ label, className, children, side = 'top', title }: {
   );
 }
 
-// 顶栏入口：悬停/聚焦即在图标正下方展示二维码，纯 CSS 定位，无动画、不依赖点击。
+// Header entry: hover/focus shows the QR below the icon, positioned in pure CSS.
 export function WechatQrIcon({ label }: { label: string }) {
   return (
     <span className="swift-qr">

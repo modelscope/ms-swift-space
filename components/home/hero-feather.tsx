@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useEffect, useRef, type CSSProperties } from 'react';
@@ -26,12 +28,12 @@ export function HeroFeather({ light, dark }: { light: string; dark: string }) {
       if (scroll === lastScroll) return;
       lastScroll = scroll;
 
-      // 羽毛起步较慢，中段加速，交接前停稳。位移只取决于滚动位置，反向时沿原轨迹返回。
+      // Scroll-driven easing: slow start, faster middle, settles before the handoff; reversible.
       const t = Math.min(scroll / HANDOFF_START, 1);
       const ease = t * (0.45 + t * (2.1 - 1.55 * t));
       feather.style.setProperty('--feather-shift', `${FEATHER_DISTANCE * ease}px`);
 
-      // 在 sticky 到达行程末端前逐步降低其顶部约束，使页面速度从 0 平滑过渡到原生滚动速度。
+      // Ease off the sticky top constraint so page speed ramps smoothly back to native scrolling.
       const handoff = Math.max(0, scroll - HANDOFF_START);
       const release = handoff < 2 * HANDOFF_HALF ? handoff ** 2 / (4 * HANDOFF_HALF) : 0;
       page.style.setProperty('--home-scroll-release', `${release}px`);

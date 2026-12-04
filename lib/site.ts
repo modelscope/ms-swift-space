@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 // Single source of site-wide facts shared by layouts, home page and scripts.
 export const site = {
   name: 'MS-SWIFT',

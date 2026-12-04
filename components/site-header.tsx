@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -8,7 +10,7 @@ import { LinkItem, type MainItemType, type ButtonItemType } from 'fumadocs-ui/la
 import { WechatQr, WechatQrIcon } from '@/components/home/wechat-qr';
 import { site } from '@/lib/site';
 
-// lucide 没有 Discord 图标；路径取自 simple-icons，按 currentColor 着色。
+// lucide has no Discord icon; path from simple-icons, colored via currentColor.
 function DiscordIcon({ size = 18 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -17,7 +19,7 @@ function DiscordIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-// 保留 Fumadocs 的搜索、主题、多语言机制，只替换顶栏的排列和收纳方式。
+// Keep Fumadocs search/theme/i18n; only the header arrangement is replaced.
 export function SiteHeader() {
   const { slots, navItems } = useHomeLayout();
   const pathname = usePathname();
@@ -55,7 +57,6 @@ export function SiteHeader() {
         </div>
         <div className="swift-header-tools">
           {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="swift-header-icon" />}
-          {/* 社区入口紧随搜索，排在 GitHub 图标左侧；窄屏收进下方菜单。 */}
           <span className="swift-header-social">
             <span className="swift-tip" data-tip="Discord">
               <a href={site.discord} target="_blank" rel="noreferrer" className="swift-header-icon" aria-label="Discord" title="Discord">

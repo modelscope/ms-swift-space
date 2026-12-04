@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
@@ -27,7 +29,7 @@ export function CopyButton({ text, label, iconOnly = false }: { text: string; la
           await navigator.clipboard.writeText(text);
           copied = true;
         } catch {
-          // 非 HTTPS 预览没有 Clipboard API，使用临时选区降级，不显示虚假的成功状态。
+          // No Clipboard API on non-HTTPS previews; fall back to a temporary selection.
           const active = document.activeElement as HTMLElement | null;
           const area = document.createElement('textarea');
           area.value = text;

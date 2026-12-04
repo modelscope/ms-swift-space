@@ -1,8 +1,10 @@
+/* Copyright (c) ModelScope Contributors. All rights reserved. */
+
 @import 'tailwindcss';
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
-/* 全站使用同一蓝紫品牌色轴，展示区有动效，阅读区保持低对比背景与稳定排版。 */
+/* Shared brand palette; showcase areas animate, reading areas stay low-contrast. */
 :root {
   --site-header-height: 68px;
   --color-fd-background: #f8f9fb;
@@ -67,7 +69,6 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-card { background: var(--swift-card); border: 1px solid var(--swift-line); border-radius: 12px; }
 .swift-gradient-text { background: linear-gradient(110deg, var(--swift-blue), var(--swift-violet)); background-clip: text; color: transparent; }
 
-/* 顶栏：工具始终直接可见，菜单只收纳内容导航。 */
 .swift-header { position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--color-fd-border); background: color-mix(in srgb, var(--color-fd-background) 88%, transparent); backdrop-filter: blur(20px); }
 .swift-header-inner { max-width: 1380px; height: 68px; padding-inline: 28px; margin: auto; display: flex; align-items: center; gap: 32px; }
 .swift-header-brand { display: inline-flex; align-items: center; flex-shrink: 0; font-weight: 760; letter-spacing: -.03em; font-size: 21px; }
@@ -79,15 +80,13 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-header-icon { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; padding: 8px; border-radius: 9px; color: var(--color-fd-muted-foreground); transition: background .2s, color .2s; }
 .swift-header-icon:hover { background: var(--color-fd-accent); color: var(--color-fd-foreground); }
 .swift-header-icon svg { width: 18px; height: 18px; }
-/* 悬浮提示：两个 GitHub 入口共用同一图标，靠提示区分 SWIFT 与 twinkle。 */
+/* Tooltips distinguish the two GitHub links that share one icon. */
 .swift-tip { position: relative; display: inline-flex; }
 .swift-tip::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); transform: translateX(-50%) translateY(-4px); padding: 6px 10px; border-radius: 8px; background: var(--color-fd-popover); color: var(--color-fd-popover-foreground); border: 1px solid var(--color-fd-border); box-shadow: 0 8px 24px #151c231f; font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 60; }
 .swift-tip:hover::after, .swift-tip:focus-within::after { opacity: 1; transform: translateX(-50%) translateY(0); }
 .swift-header-theme { border: 0; background: var(--color-fd-muted); flex-shrink: 0; }
 .swift-header-divider { width: 1px; height: 18px; background: var(--color-fd-border); margin-inline: 5px; }
-/* 社区入口（Discord / 微信群）紧随搜索图标；窄屏收进下方菜单。 */
 .swift-header-social { display: inline-flex; align-items: center; gap: 6px; }
-/* 微信群二维码：悬停图标时在正下方展开，居中无倾斜；顶栏为 sticky 容器，卡片随顶栏层级压在页面之上。 */
 .swift-qr { position: relative; display: inline-flex; }
 .swift-qr-card { position: absolute; left: 50%; top: calc(100% + 10px); transform: translateX(-50%) translateY(-4px); width: max-content; padding: 12px 12px 10px; border-radius: 14px; background: var(--color-fd-popover); border: 1px solid var(--color-fd-border); box-shadow: 0 12px 32px #151c231f; text-align: center; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 60; }
 .swift-qr:hover .swift-qr-card, .swift-qr:focus-within .swift-qr-card { opacity: 1; transform: translateX(-50%) translateY(0); }
@@ -98,14 +97,14 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-mobile-menu .swift-nav-link { padding: 12px; border-radius: 8px; background: var(--color-fd-muted); }
 .swift-mobile-menu a, .swift-mobile-menu button { display: inline-flex; align-items: center; gap: 8px; }
 
-/* 首页展示令牌，避免更改文档区的可读性。 */
+/* Home-only tokens; the docs area keeps its own palette. */
 .swift-home { --inv-bg: #efe9e4; --inv-bg-strong: #e9eff5; --inv-border: #dae2ea; --inv-ink: #151c23; --inv-ink-2: #384149; --inv-ink-3: #151c23; --inv-muted: #575d63; --inv-soft: #45515e; --inv-dot: #a0adb9; --inv-aurora: .26; --inv-grid: #2e3f501a; --inv-panel: linear-gradient(135deg, #ffffffcc, #f3f8fdeb); --inv-panel-border: #ced8e2; --inv-panel-line: #dde6ee; --inv-tab: #525a63; --inv-tab-hover: #151c23; --inv-tab-bg: #5085bb1a; --inv-tab-on: #3a5e82; --inv-code: #181e25; --inv-note: #575d63; --inv-glass-border: #7583915a; --inv-glass-bg: #ffffff99; --inv-glass-ink: #202932; --inv-code-bg: #f1f4f8; --inv-code-ink: #20272f; --inv-code-border: #c0cddb; --inv-code-purple: #4075a9; --inv-code-cyan: #2b7f96; --inv-code-muted: #5d656e; --inv-eyebrow: #4478ac; --inv-copy-bg: #5085bb0a; --inv-soft-2: #3b444d; --inv-soft-3: #6b98c6; --inv-preview-border: #98b8d866; --inv-preview-bg: #e2e9f1; --inv-shadow: #151c2322; --inv-badge-border: #7091b240; --inv-badge-bg: #5085bb0a; --home-background: #f8f9fb; --home-surface: #fff; --home-ink: #151c23; --home-muted: #575d63; --home-border: #dfe4e9; --home-accent: #4478ac; --home-tint: #ebf2f9; background: var(--home-background); color: var(--home-ink); }
 .dark .swift-home { --inv-bg: #0b1117; --inv-bg-strong: #0f151b; --inv-border: #21282f; --inv-ink: #f5f9fe; --inv-ink-2: #9ba8b4; --inv-ink-3: #dae4ed; --inv-muted: #6f7a86; --inv-soft: #c5d9ed; --inv-dot: #586068; --inv-aurora: .48; --inv-grid: #a8c4e108; --inv-panel: linear-gradient(135deg, #1d232a80, #13181ed9); --inv-panel-border: #6375883a; --inv-panel-line: #6d849b20; --inv-tab: #7b8895; --inv-tab-hover: #dae9f8; --inv-tab-bg: #74a4d51c; --inv-tab-on: #bfdbf7; --inv-code: #d6e1eb; --inv-note: #84919d; --inv-glass-border: #7583913a; --inv-glass-bg: #dcebfb07; --inv-glass-ink: #dae4ee; --inv-code-bg: #10151a; --inv-code-ink: #bec7d1; --inv-code-border: #86a3bf24; --inv-code-purple: #95bfe8; --inv-code-cyan: #92c8d5; --inv-code-muted: #6f7882; --inv-eyebrow: #98b7d6; --inv-copy-bg: #a7cbef08; --inv-soft-2: #a1b0be; --inv-soft-3: #80a6cb; --inv-preview-border: #98b8d836; --inv-preview-bg: #181e24; --inv-shadow: #0003; --inv-badge-border: #87add230; --inv-badge-bg: #83a1c008; --home-background: #0c1014; --home-surface: #13161a; --home-ink: #ecf1f5; --home-muted: #8d97a2; --home-border: #22292f; --home-accent: #9dc8f3; --home-tint: #1d252d; }
-/* 滚动行程放在首页内容之后，首屏及已经露出的下方区块一起固定，不在首屏插入空白。 */
+/* Scroll travel is appended after the home content so the first viewport gains no blank space. */
 .swift-home-scroll[data-hero-motion]::after { content: ''; display: block; height: var(--home-scroll-distance); }
 .swift-home-scroll[data-hero-motion] > .swift-home { position: sticky; top: calc(var(--home-scroll-top) - var(--home-scroll-release, 0px)); }
 .swift-hero { position: relative; isolation: isolate; overflow: hidden; background: var(--inv-bg); color: var(--inv-ink); border-bottom: 1px solid var(--inv-border); }
-/* 遮罩固定在首屏上，只有加高后的图片层移动，避免滚到图片下边缘。 */
+/* Mask stays fixed; only the taller image layer moves so its bottom edge never shows. */
 .swift-hero-feather { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 55%), linear-gradient(0deg, transparent, #000 14%); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent 12%, #000 55%), linear-gradient(0deg, transparent, #000 14%); mask-composite: intersect; }
 .swift-hero-feather::before { content: ''; position: absolute; inset: 0; background: var(--hero-feather-light) right bottom / auto 100% no-repeat; }
 .dark .swift-hero-feather::before { background-image: var(--hero-feather-dark); }
@@ -114,7 +113,6 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
   .swift-hero-feather { opacity: .6; }
   .swift-hero-feather::before { background-size: auto 66%; }
 }
-/* 窄屏下羽片只能露出一小截，反而像瑕疵：交给极光与网格，去掉图。 */
 @media (max-width: 640px) {
   .swift-hero-feather { display: none; }
 }
@@ -149,7 +147,6 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-button-primary:hover { box-shadow: 0 6px 24px #4478ac50; }
 .swift-button-glass { border: 1px solid var(--inv-glass-border); background: var(--inv-glass-bg); color: var(--inv-glass-ink); }
 .swift-button-glass:hover { border-color: #9abcde80; }
-/* 首页 TrainBench 按钮的下拉：悬停/聚焦展开，沿用玻璃按钮配色。 */
 .swift-hero-menu { position: relative; display: inline-flex; }
 .swift-hero-menu-caret { margin-left: -4px; opacity: .65; transition: transform .2s; }
 .swift-hero-menu:hover .swift-hero-menu-caret, .swift-hero-menu:focus-within .swift-hero-menu-caret, .swift-hero-menu[data-open=true] .swift-hero-menu-caret { transform: rotate(180deg); }
@@ -166,7 +163,6 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-hero-github:hover { color: var(--inv-ink); }
 .swift-hero-footnote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 24px; font-size: 11px; color: var(--inv-muted); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 
-/* 居中的双安装终端：整块及短命令居中，长代码仍可单独滚动。 */
 .swift-install { width: min(100%, 640px); margin-inline: auto; border: 1px solid var(--inv-panel-border); border-radius: 14px; background: var(--inv-panel); backdrop-filter: blur(14px); box-shadow: 0 20px 70px #0003, inset 0 1px #fff04; overflow: hidden; }
 .swift-install-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--inv-panel-line); height: 36px; padding: 0 17px; }
 .swift-terminal-dots { display: inline-flex; gap: 5px; }
@@ -187,7 +183,6 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-copy:hover, .swift-copy[data-copied=true] { color: var(--color-fd-primary); border-color: var(--color-fd-ring); }
 .swift-copy-icon { width: 32px; height: 32px; padding: 0; }
 
-/* 模型生态和 News 采用低密度横向排版。 */
 .swift-ecosystem { padding-top: 48px; padding-bottom: 46px; text-align: center; }
 .swift-ecosystem > p { font-size: 10.5px; letter-spacing: .1em; color: var(--home-muted); }
 .swift-model-wordmarks { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 24px 48px; margin: 20px 0 34px; color: color-mix(in srgb, var(--home-ink) 65%, var(--home-muted)); }
@@ -205,7 +200,6 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-news p code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: .92em; padding: 1px 5px; border-radius: 4px; background: var(--home-tint); border: 1px solid var(--home-border); color: var(--home-ink); }
 .swift-news > a { color: var(--home-muted); flex-shrink: 0; }
 
-/* 功能展示：六个独立的组件动画，指针光晕与渐入互不依赖。 */
 .swift-capabilities { padding-top: 54px; padding-bottom: 88px; }
 .swift-section-heading { text-align: center; margin-bottom: 42px; }
 .swift-eyebrow { display: inline-flex; justify-content: center; align-items: center; gap: 7px; color: var(--home-accent); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; }
@@ -215,7 +209,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-feature { --feature-color: #4f85bb; --spotlight-x: 50%; --spotlight-y: 0%; position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--home-border); border-radius: 14px; background: var(--home-surface); padding: 26px; transition: transform .3s, box-shadow .3s, border-color .3s; }
 .swift-feature::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: 0; background: radial-gradient(320px circle at var(--spotlight-x) var(--spotlight-y), color-mix(in srgb, var(--feature-color) 12%, transparent), transparent 75%); transition: opacity .3s; pointer-events: none; }
 .swift-feature:hover::before, .swift-feature:focus-within::before { opacity: 1; }
-/* 位移动效由文件后部的 .swift-feature:hover 统一提供（带倾角），这里只管边界与投影。 */
+/* Hover transform (with tilt) lives in the later .swift-feature:hover rule; this one only sets border and shadow. */
 .swift-feature:hover, .swift-feature:focus-within { border-color: color-mix(in srgb, var(--feature-color) 40%, var(--home-border)); box-shadow: 0 16px 38px color-mix(in srgb, var(--feature-color) 10%, transparent); }
 .swift-feature-methods { --feature-color: #6489cf; }
 .swift-feature-hardware { --feature-color: #4b9aa4; }
@@ -274,7 +268,6 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-feature:hover .swift-tool-visual span:nth-child(odd) { transform: translateY(-6px); }
 .swift-feature:hover .swift-tool-visual span:nth-child(even) { transform: translateY(6px); }
 
-/* 工作台展示和页尾，不允许位图或长代码撑开布局。 */
 .swift-workbench { padding-bottom: 36px; }
 .swift-workbench-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); gap: 44px; padding: 46px 0 46px 46px; background: var(--inv-bg-strong); color: var(--inv-ink); border: 1px solid var(--inv-border); border-radius: 18px; overflow: hidden; position: relative; }
 .swift-workbench-card::before { content: ''; position: absolute; pointer-events: none; inset: 0; background: radial-gradient(ellipse at 90% 70%, #45617c24, transparent 68%); }
@@ -286,11 +279,9 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-workbench-tags span::before { content: '·'; color: var(--inv-soft-3); margin-right: 6px; }
 .swift-workbench-preview { min-width: 0; width: 100%; align-self: center; z-index: 1; border: 1px solid var(--inv-preview-border); border-radius: 12px 0 0 12px; overflow: hidden; transform: perspective(1200px) rotateY(-6deg); box-shadow: -10px 20px 60px var(--inv-shadow); background: var(--inv-preview-bg); }
 .swift-workbench-preview img { display: block; width: 100%; height: auto; }
-/* 异步 RL 左图右文，预览向工作台的相反方向倾斜。 */
 .swift-async-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr); padding: 32px; }
 .swift-async-card .swift-workbench-preview { transform: perspective(1200px) rotateY(6deg); border-radius: 12px; box-shadow: 10px 20px 60px var(--inv-shadow); }
 .swift-async-card .swift-workbench-copy { align-self: center; }
-/* 训练服务基础设施：沿用 TrainBench 的左文右图与向左倾斜，整张卡片是进入文档的链接。 */
 .swift-infra-card { transition: border-color .2s; }
 .swift-infra-card:hover { border-color: var(--inv-soft-3); }
 .swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; font-size: 10px; color: var(--inv-code-muted); }
@@ -404,7 +395,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-feature:hover, .swift-feature:focus-within { transform: none; }
 }
 
-/* 全站阅读与栏目系统 -------------------------------------------------- */
+/* Reading and section layouts -------------------------------------------------- */
 .swift-reading-layout, .swift-surface-page {
   --home-background: #f8f9fb; --home-surface: #fff; --home-ink: #151c23; --home-muted: #575d63;
   --home-border: #dfe4e9; --home-accent: #4478ac; --home-tint: #ebf2f9;
@@ -448,7 +439,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-reading-page img { border-radius: 10px; }
 .swift-reading-layout [data-toc] { font-size: 11px; }
 
-/* 参考页组件：模型/数据集目录与命令行参数，只用阅读区的 --home-* 变量。 */
+/* Reference-page components: catalog and CLI params, using reading-area --home-* tokens. */
 .swift-perf-chart { margin: 14px 0 26px; padding: 14px 16px; color: var(--home-ink); }
 .swift-perf-chart figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; margin-bottom: 8px; }
 .swift-perf-chart figcaption b { font-weight: 600; }
@@ -535,7 +526,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-cli-default > :not(code) { color: var(--home-muted); }
 .swift-cli-note { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--home-border); font-size: 12px; color: var(--home-muted); }
 
-/* 功能脚手架：命令展示板，沿用首页安装面板的终端样式，变量取阅读区 --home-*。 */
+/* Scaffold command board: reuses the install-panel terminal styling with reading-area --home-* tokens. */
 .swift-board { position: relative; margin: 18px 0 26px; border: 1px solid var(--home-border); border-radius: 14px; background: var(--home-surface); box-shadow: 0 10px 30px #0000000a; }
 .swift-board-top { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--home-border); border-radius: 14px 14px 0 0; background: color-mix(in srgb, var(--home-tint) 60%, var(--home-surface)); }
 .swift-board-caption { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: .12em; color: var(--home-muted); }
@@ -589,7 +580,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-board-actions a { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--home-accent); white-space: nowrap; }
 .swift-board-note { padding: 12px 18px 16px; font-size: 12px; line-height: 1.7; color: var(--home-muted); }
 .swift-board-note code { padding: 1px 5px; border-radius: 4px; background: var(--home-tint); color: var(--home-accent); font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; font-size: 11px; }
-/* 带 .swift-board 前缀压过阅读区 .prose :not(pre) > code 的内联代码底色。 */
+/* Higher specificity overrides the reading-area .prose :not(pre) > code inline background. */
 .swift-catalog-task { background: color-mix(in srgb, var(--task, #2f9e6e) 14%, var(--home-surface)); color: var(--task, #2f9e6e); font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace; }
 .swift-catalog-task[data-task=causal_lm] { --task: var(--home-muted); background: var(--home-muted); color: var(--home-surface); }
 .swift-catalog-task[data-task=reranker] { --task: #2b7f96; }
@@ -638,7 +629,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-entry-cta { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 650; color: var(--home-accent); margin-top: auto; }
 .swift-entry-cta svg { transition: transform .25s; }
 .swift-entry-card:hover .swift-entry-cta svg { transform: translateX(4px); }
-/* 博客标题区沿用首页改浅之前的深色版本（深蓝紫底、近白标题）。 */
+/* Blog intro keeps the earlier dark hero palette (deep indigo background, near-white title). */
 .swift-blog-landing-layout #nd-page { min-height: calc(100dvh - var(--site-header-height)); background: var(--home-background); }
 .swift-section-blog .swift-page-intro { background: #0d1020; border-bottom-color: #292941; }
 .swift-section-blog .swift-page-intro h1 { color: #f6f6ff; }
@@ -669,7 +660,6 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-perf-pending-footer { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: 30px; font-size: 9px; color: var(--home-muted); }
 .swift-perf-pending-footer i { width: 3px; height: 3px; border-radius: 50%; background: var(--home-border); }
 
-/* 页面入口有慢速光带与错位渐入，鼠标仅在卡片上产生不到一度的倾斜。 */
 .swift-hero-grid { background-image: radial-gradient(#a8c4e120 1px, transparent 1px); background-size: 28px 28px; }
 .swift-hero-orbits i:nth-child(3) { animation: swift-orbit-breathe 18s ease-in-out infinite alternate; }
 .swift-feature:hover, .swift-feature:focus-within { transform: perspective(1000px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-3px); }

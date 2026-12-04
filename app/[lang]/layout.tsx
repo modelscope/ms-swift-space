@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import type { ReactNode } from 'react';
 import { Favicon } from '@/components/brand';
 import { i18n } from '@/lib/i18n';

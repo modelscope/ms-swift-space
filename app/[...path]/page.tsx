@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Favicon } from '@/components/brand';

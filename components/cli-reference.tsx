@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';

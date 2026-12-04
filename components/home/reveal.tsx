@@ -1,8 +1,10 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 
-// 默认 SSR 可见；滚动渐入和轻微倾斜只增强展示卡片，不影响阅读、触摸或减少动效偏好。
+// SSR-visible by default; scroll reveal and tilt are progressive enhancements that respect reduced motion.
 export function Reveal({ children, className = '', delay = 0, style }: {
   children: ReactNode; className?: string; delay?: number; style?: CSSProperties;
 }) {

@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { defineI18n } from 'fumadocs-core/i18n';
 
 // English is the default language (matches the previous site). Locale is

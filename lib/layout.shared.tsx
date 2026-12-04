@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { Brand } from '@/components/brand';
 import { GithubIcon } from '@/components/github-icon';
@@ -20,7 +22,7 @@ export function baseOptions(locale: string): BaseLayoutProps {
       { text: 'TrainBench', url: `/${locale}/webui/${site.sections.webui.entry}/`, active: 'nested-url' },
       { text: zh ? '服务化' : 'Services', url: `/${locale}/services/${site.sections.services.entry}/`, active: 'nested-url' },
       { text: zh ? '组件' : 'Components', url: `/${locale}/components/${site.sections.components.entry}/`, active: 'nested-url' },
-      // 技术博客栏目暂不开放：没有入口，/blog 路由与内容仍保留，等待后续开放。
+      // Blog section is not linked yet; the /blog route and content are kept for later.
       {
         type: 'icon',
         url: site.repos.swift,

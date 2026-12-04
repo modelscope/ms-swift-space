@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 // The content pipeline injects `editUrl` frontmatter as a full GitHub blob URL.
 // DocsPage's `editOnGithub` wants owner/repo/sha/path, so parse it here.
 export function editOptionsFromUrl(url: string | undefined) {

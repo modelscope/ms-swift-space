@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { sectionPage, servicesSource } from '@/lib/source';
 import { SectionPage, sectionStaticParams, sectionMetadata } from '@/components/section';
 

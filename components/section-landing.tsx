@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { ArrowRight, BookOpen, Boxes, Sparkles, Terminal } from 'lucide-react';
@@ -28,7 +30,6 @@ function EntryArt({ index, slug }: { index: number; slug: string }) {
   );
 }
 
-// 博客栏目首页：光带标题区加电路卡片，首篇横跨整行；卡片渐入、聚光与倾斜由 Reveal 驱动。
 export function BlogLanding({ lang, entries }: { lang: string; entries: LandingEntry[] }) {
   const zh = lang === 'zh';
   return (

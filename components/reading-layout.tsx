@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
@@ -33,7 +35,7 @@ function ReadingToolbar() {
   );
 }
 
-// 顶栏在整个阅读布局之外，文档侧栏和目录继续使用 Fumadocs 的状态与定位机制。
+// Header sits outside the reading layout; sidebar and TOC keep Fumadocs state and positioning.
 export function ReadingLayout({ section, lang, tree, version, banner, children }: {
   section: SectionKind; lang: string; tree: Root; version?: string; banner?: ReactNode; children: ReactNode;
 }) {

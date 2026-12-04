@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import type { ReactNode } from 'react';
 import { blogSource, sectionTree } from '@/lib/source';
 import { BlogShell } from '@/components/blog-shell';

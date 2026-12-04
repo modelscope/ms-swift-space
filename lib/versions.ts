@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 // Client-safe version metadata (no server imports). lib/source.ts attaches a
 // content loader to each entry; only versions with real documents live here.
 export const versionMeta = [

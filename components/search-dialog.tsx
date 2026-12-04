@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useStaticSearch } from 'fumadocs-core/search/client';

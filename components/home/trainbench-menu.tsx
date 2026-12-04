@@ -1,11 +1,12 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, Monitor } from 'lucide-react';
 import { site } from '@/lib/site';
 
-// 首页 TrainBench 按钮只负责展开在线体验入口，本身不跳转；桌面悬停展开，点击/键盘切换供触屏使用。
-// 两个链接在 lib/site.ts 配置，为空时置灰不可点。
+// Opens the online-demo menu without navigating; links come from lib/site.ts and are disabled when empty.
 export function TrainBenchMenu({ zh }: { zh: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

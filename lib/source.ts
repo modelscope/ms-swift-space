@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { loader } from 'fumadocs-core/source';
 import { docsV5Dev, blog, webui, services, components } from 'fumadocs-mdx:collections/server';
 import { i18n } from './i18n';

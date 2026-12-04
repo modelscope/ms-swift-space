@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import {
@@ -15,7 +17,7 @@ import { LATEST_VERSION } from '@/lib/versions';
 import news from '@/content/news.json';
 import siteData from '@/content/site-data.json';
 
-// README 的行内标记只用到链接、反引号与粗体三类：链接按来源归位，代码与强调不再把符号显示给读者。
+// Render README inline markup (links, code spans, bold) without showing the symbols.
 function NewsText({ markdown }: { markdown: string }) {
   return markdown.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
     const code = part.match(/^`([^`]+)`$/);
@@ -31,7 +33,7 @@ function NewsText({ markdown }: { markdown: string }) {
   });
 }
 
-// 动画只表达组件关系，不绘制虚构的训练指标或性能曲线。
+// Animations show component relationships only, never fabricated metrics.
 function FeatureVisual({ kind }: { kind: string }) {
   if (kind === 'models') return (
     <div className="swift-model-orbit" aria-hidden="true">
@@ -185,7 +187,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
           </div>
           <div className="swift-workbench-preview">
             <div className="swift-window-bar"><span className="swift-terminal-dots" aria-hidden="true"><i /><i /><i /></span><span>TrainBench</span><span className="swift-window-tag">WORKBENCH</span></div>
-            {/* 真实界面素材，无虚构的训练状态或指标。 */}
             <img src={asset(zh ? '/images/web-ui.jpg' : '/images/web-ui-en.jpg')} alt={zh ? 'MS-SWIFT WebUI 界面' : 'MS-SWIFT WebUI interface'} width={1523} height={991} loading="lazy" />
           </div>
         </Reveal>
@@ -210,7 +211,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         </Reveal>
       </section>
 
-      {/* 服务端架构图来自 server-client 文档；整张卡片可点击进入该文档，版式同 TrainBench 区块。 */}
+      {/* Architecture diagram from the server-client docs; the whole card links there. */}
       <section className="swift-workbench swift-container" aria-labelledby="infra-heading">
         <Reveal>
           <Link href={`${docs}interfaces/server-client/`} className="swift-workbench-card swift-infra-card">
@@ -224,7 +225,6 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
               <span className="swift-button swift-button-primary">{zh ? '查看 server-client 文档' : 'Server-client docs'}<ArrowRight size={16} /></span>
             </div>
             <div className="swift-workbench-preview">
-              {/* 文档中的服务端架构图，不绘制虚构的副本数或吞吐数字。 */}
               <img src={asset(zh ? siteData.serverArchImage : siteData.serverArchImageEn)}
                 alt={zh ? 'twinkle-server 远程训练的服务端架构：客户端经 gateway 访问 Ray Serve 上的 model、sampler 与 processor 应用' : 'twinkle-server architecture: clients reach the model, sampler and processor apps on Ray Serve through a gateway'}
                 width={1280} height={820} loading="lazy" decoding="async" />

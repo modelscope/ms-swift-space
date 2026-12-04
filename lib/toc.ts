@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { Children, isValidElement, type ReactNode } from 'react';
 
 // Heading emoji are a body-only flourish: strip them from the right-hand table

@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { asset } from '@/lib/site';
 
 // Brand: the mark from ms-swift asset/logo (the horizontal lockup copied by

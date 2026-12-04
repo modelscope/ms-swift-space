@@ -1,6 +1,8 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import type { SVGProps } from 'react';
 
-// lucide-react 不再提供品牌图标，共用 GitHub 的标准轮廓。
+// lucide-react dropped brand icons; shared GitHub mark.
 export function GithubIcon({ size = 18, ...props }: SVGProps<SVGSVGElement> & { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>

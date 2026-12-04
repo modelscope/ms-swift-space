@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import type { ReactNode } from 'react';
 import { ReadingLayout } from '@/components/reading-layout';
 import { versionById } from '@/lib/source';

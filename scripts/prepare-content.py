@@ -1,27 +1,22 @@
 #!/usr/bin/env python3
-"""按 content-sources.json 指定的公开仓库生成静态站点内容。
+# Copyright (c) ModelScope Contributors. All rights reserved.
 
-Outputs (all regenerated on every run, never hand-edited):
-  content/docs/5.0.0.dev/**   docs section (from ms-swift docs/v5/source_{zh,en})
-  content/{blog,webui,services}/**  the other site sections, same source tree
-  content/components/**       twinkle component reference (twinkle docs/source_{zh,en}/Components), version-less
-  content/catalog.json       model / dataset registry parsed from the models page
-  content/cli-params.json    parameter entries parsed from the cli page
-  content/scaffolds.json     command / variant / template entries parsed from the scaffolds page
+"""Generate static site content from the public repositories in content-sources.json.
+
+Outputs (regenerated on every run, never hand-edited):
+  content/docs/5.0.0.dev/**   docs section (ms-swift docs/v5/source_{zh,en})
+  content/{blog,webui,services}/**  other site sections, same source tree
+  content/components/**       twinkle component reference, version-less
+  content/catalog.json        model / dataset registry parsed from the models page
+  content/cli-params.json     parameter entries parsed from the cli page
+  content/scaffolds.json      command / variant / template entries from the scaffolds page
   content/news.json           first News item of each README
-  content/site-data.json      model registry / listed-model counts + source commits
-                                  (script-made images under docs/v5/assets come from ms-swift
-                                  scripts/utils, run by hand; hero-feather 派生图跟踪在本仓)
-  public/images/**            community/brand assets from ms-swift asset/
+  content/site-data.json      model counts + source commits
+  public/images/**            brand assets and documentation media from ms-swift
 
-Every published page lives in ms-swift docs/v5; content-sources.json lists the
-pages of each section. Source pages stay plain markdown (tables, lists) so IDE
-previews and GitHub render them; the long reference lists are converted here into
-components that read the generated JSON and offer search.
-
-内容源均跟随 content-sources.json 中所选分支的最新提交。
-本地使用同级仓库，可通过 SWIFT_REPO_DIR / TWINKLE_REPO_DIR 覆盖；
-CI 先检出所选分支到 .sources/。ALLOW_DIRTY_SOURCES=1 仅用于验证本地未提交改动。
+Sources follow the branch heads configured in content-sources.json. Local runs read
+sibling checkouts (override with SWIFT_REPO_DIR / TWINKLE_REPO_DIR); CI checks out
+.sources/ first. ALLOW_DIRTY_SOURCES=1 allows uncommitted local content.
 """
 
 import os
@@ -275,17 +270,15 @@ class Publisher:
                     fail(f"release page missing: {src}")
                 continue
             text = src.read_text()
-            # Source pages use standard markdown image syntax with a path relative to the mdx
-            # file, so IDE markdown previews render them. The site serves the same files from
-            # public/images/v5 (copy_assets); rewrite to the site component here. Every diagram
-            # URL carries a content fingerprint so an updated svg/gif busts the browser cache.
+            # Source pages use relative markdown images so IDE previews render them; the site
+            # serves the same files from public/images/v5 with a content fingerprint for cache busting.
             text = DIAGRAM_RE.sub(
                 lambda m: (
                     f'<ArchitectureDiagram src="/images/v5/{m.group(2)}'
                     f'?v={fingerprint(self.swift, m.group(2))}" alt="{m.group(1)}" />'
                 ), text
             )
-            # 视频与封面复用图片资源的发布目录和内容指纹。
+            # Videos and posters reuse the same asset directory and fingerprint.
             text = VIDEO_RE.sub(
                 lambda video: VIDEO_ASSET_RE.sub(
                     lambda attr: (
@@ -376,9 +369,7 @@ class Publisher:
             last = max(i for i, l in enumerate(lines) if l.startswith("|"))
             lines[first : last + 1] = [f"<{tag} />"]
             text = text[: m.start(1)] + "\n".join(lines) + text[m.end(1) :]
-        # The two catalogs are one tabbed surface, placed where the dataset list used to sit (after
-        # both prose sections): the model list is the first tab, the dataset list the second. The
-        # legends stay inside their own tab; the AUTO-GENERATED markers go with the blocks.
+        # Merge both catalogs into one tabbed surface: models first, datasets second.
         models_label, datasets_label = ("模型", "数据集") if lang == "zh" else ("Models", "Datasets")
         blocks = {kind: re.search(self.AUTO_BLOCK % (kind, kind), text, re.S) for kind in ("models", "datasets")}
         models = blocks["models"].group(1).strip("\n")
@@ -407,7 +398,7 @@ class Publisher:
             parts = line.split("|")
             if len(parts) < 3 or not re.search(r"[\w.]", parts[1]) or parts[1].strip().endswith(" ID"):
                 if len(parts) > 1 and parts[1].strip() == ("Model ID" if kind == "models" else "Dataset ID"):
-                    # Column names come from the header so a inserted column cannot shift the fields.
+                    # Column names come from the header so an inserted column cannot shift the fields.
                     columns = {c.strip(): i for i, c in enumerate(line.strip()[1:-1].split("|"))}
                 continue
             cells = [c.strip().replace("<br/>", ", ") for c in line.strip()[1:-1].split("|")]
@@ -456,12 +447,10 @@ class Publisher:
     TEMPLATE_RE = re.compile(r"^#### ([^\n]+)\n\n```bash\n(.*?)```\n\n```python\n(.*?)```", re.S | re.M)
 
     def transform_scaffolds(self, text: str) -> str:
-        """Replace the scaffold table + templates with the command board, keeping their data in JSON.
+        """Replace the scaffold table and templates with the command board, keeping data in JSON.
 
-        The source page stays plain markdown for GitHub: one table row per (command, variant) with the
-        allowed task types, the dataset tags, the default dataset and the remote flag, followed by one
-        CLI template and one code-style template per row (the examples/v5 component script: Config
-        objects, the recipe assembly, the exposed training loop; recipe-call form where no script exists).
+        The source page stays plain markdown: one row per (command, variant) plus one CLI
+        template and one Python template per row.
         """
         begin, end = text.find(self.BOARD_BEGIN), text.find(self.BOARD_END)
         if begin < 0 or end < 0:
@@ -666,7 +655,7 @@ def parse_toctrees(rst: Path):
         return []
     lines = rst.read_text().splitlines()
     blocks, caption, entries, in_tree = [], "", [], False
-    # 末尾空行复用块结束逻辑，确保没有尾随换行的文件也能输出最后一个块。
+    # The trailing empty line flushes the last block even without a final newline.
     for line in [*lines, ""]:
         if line.strip().startswith(".. toctree::"):
             if entries:
@@ -814,9 +803,7 @@ def write_folder_indexes(en_root: Path, zh_root: Path, out_prefix: str):
 COMPONENTS_OUT = WEB_ROOT / "content" / "components"
 COMPONENTS_ROOT = "组件"
 
-# Sidebar order of the component reference on the site. The 组件 toctree keeps twinkle's own
-# layout; the site surfaces what a swift user touches first (data/model/loss, then RL, then
-# agentic, then extensions and infra) and leaves toctree order for anything unlisted.
+# Site sidebar order: what a swift user touches first; unlisted folders keep toctree order.
 COMPONENT_PRIORITY = [
     "模型", "采样器", "数据集", "数据格式", "模板", "预处理器和过滤器", "数据加载", "任务处理器",
     "损失", "损失缩放", "指标", "LRScheduler", "优化器",
@@ -828,8 +815,8 @@ COMPONENT_PRIORITY = [
 
 
 def component_categories(zh_root: Path) -> list:
-    """Ordered zh category folders under 组件/: COMPONENT_PRIORITY first, then the 组件 toctree of
-    docs/source_zh/index.rst; folders missing from it (or when the toctree is absent) go last by name."""
+    """Ordered category folders: COMPONENT_PRIORITY first, then the Components toctree
+    order; remaining folders go last by name."""
     ordered = []
     for caption, entries in parse_toctrees(zh_root / "index.rst"):
         if caption != COMPONENTS_ROOT:
@@ -863,12 +850,10 @@ def rewrite_component_links(text: str, src: Path, docs_root: Path, commit: str) 
 
 
 def import_components(twinkle: Path, commit: str):
-    """Publish the twinkle component reference as its own, version-less section.
+    """Publish the twinkle component reference as a version-less section.
 
-    Source is docs/source_zh/组件 (zh) with docs/source_en/Components as the en translation
-    where a same-named file exists. Folder order follows the 组件 toctree, page order follows
-    each folder's index.rst. URLs are ASCII: folder slugs come from the en folder name
-    (EN_ZH_DIR_MAP), page slugs from the file stem.
+    zh source is docs/source_zh/组件, en is docs/source_en/Components where a same-named
+    file exists. URL slugs come from the en folder names (EN_ZH_DIR_MAP) and file stems.
     """
     zh_root, en_root = twinkle / "docs" / "source_zh" / COMPONENTS_ROOT, twinkle / "docs" / "source_en" / "Components"
     shutil.rmtree(COMPONENTS_OUT, ignore_errors=True)
@@ -952,7 +937,7 @@ def extract_news(swift: Path):
 
 
 def fingerprint(swift: Path, name: str) -> str:
-    """文档资源的 SHA-256 前 12 位，用于发布 URL 的缓存更新。"""
+    """First 12 hex chars of the asset SHA-256, used for cache busting."""
     path = swift / "docs/v5/assets" / name
     if not path.is_file():
         fail(f"documentation asset missing: {path}")
@@ -981,8 +966,8 @@ def site_data(swift: Path, roots):
 def copy_assets(swift: Path):
     dest = WEB_ROOT / "public" / "images"
     dest.mkdir(parents=True, exist_ok=True)
-    # hero-feather webp 不再从 ms-swift 拷贝：明暗两版派生图已作为跟踪文件保存在
-    # public/images/（见 .gitignore 取反规则），拷贝会用旧版覆盖它们。
+    # hero-feather webp variants are tracked in this repo (see .gitignore); do not
+    # overwrite them from ms-swift.
     for name in ("wechat.png", "discord_qr.jpg", "banner.png"):
         src = swift / "asset" / name
         if not src.exists():
@@ -1009,9 +994,7 @@ def copy_assets(swift: Path):
             shutil.copy2(src, dest / shot)
     diagrams = dest / "v5"
     diagrams.mkdir(parents=True, exist_ok=True)
-    # Every svg under docs/v5/assets is a site diagram; pages reference them via
-    # ../../assets/<name> (rewritten to /images/v5/<name> in Publisher.publish_page).
-    # GIF、PNG 截图和 MP4 录屏共用此发布目录。
+    # Documentation media (svg/gif/png/mp4) share this publish directory.
     assets = swift / "docs/v5/assets"
     copied = 0
     for pattern in ("*.svg", "*.gif", "*.png", "*.mp4"):

@@ -1,3 +1,5 @@
+// Copyright (c) ModelScope Contributors. All rights reserved.
+
 import { createMDX } from 'fumadocs-mdx/next';
 
 // GitHub Pages serves the site under /ms-swift-space; local dev uses no prefix.
