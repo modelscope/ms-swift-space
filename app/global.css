@@ -73,7 +73,7 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-header-brand { display: inline-flex; align-items: center; flex-shrink: 0; font-weight: 760; letter-spacing: -.03em; font-size: 21px; }
 .swift-header-brand img { width: 32px; height: 32px; object-fit: contain; }
 .swift-header-links { display: flex; align-items: center; gap: 28px; margin-left: 18px; }
-.swift-nav-link { color: var(--color-fd-muted-foreground); font-size: 13px; font-weight: 550; transition: color .2s; }
+.swift-nav-link { color: var(--color-fd-muted-foreground); font-size: 13px; font-weight: 550; white-space: nowrap; transition: color .2s; }
 .swift-nav-link:hover, .swift-nav-link[data-active=true] { color: var(--color-fd-foreground); }
 .swift-header-tools { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
 .swift-header-icon { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; padding: 8px; border-radius: 9px; color: var(--color-fd-muted-foreground); transition: background .2s, color .2s; }
@@ -111,10 +111,14 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .dark .swift-hero-feather::before { background-image: var(--hero-feather-dark); }
 .swift-home-scroll[data-hero-motion] .swift-hero-feather::before { bottom: calc(0px - var(--feather-distance)); transform: translateY(calc(0px - var(--feather-shift, 0px))); }
 @media (max-width: 768px) {
-  .swift-hero-feather { opacity: .7; }
-  .swift-hero-feather::before { background-size: auto 70%; }
+  .swift-hero-feather { opacity: .6; }
+  .swift-hero-feather::before { background-size: auto 66%; }
 }
-.swift-hero-content { position: relative; z-index: 2; text-align: center; padding-top: 76px; padding-bottom: 54px; }
+/* 窄屏下羽片只能露出一小截，反而像瑕疵：交给极光与网格，去掉图。 */
+@media (max-width: 640px) {
+  .swift-hero-feather { display: none; }
+}
+.swift-hero-content { position: relative; z-index: 2; text-align: center; padding-top: 82px; padding-bottom: 60px; }
 .swift-aurora { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .swift-aurora i { position: absolute; width: 68%; height: 72%; filter: blur(80px); border-radius: 50%; opacity: var(--inv-aurora); animation: swift-aurora 18s ease-in-out infinite alternate; }
 .swift-aurora i:nth-child(1) { top: -42%; left: -12%; background: radial-gradient(ellipse, #3f6082, transparent 70%); }
@@ -129,16 +133,17 @@ code, pre, kbd { font-family: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Lib
 .swift-hero-orbits i:nth-child(2)::before { left: auto; right: 13%; top: 19%; animation-delay: -2s; background: #77a4d1; }
 .swift-hero-badge a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; transition: text-decoration-color .2s, color .2s; }
 .swift-hero-badge a:hover { color: var(--inv-ink-3); text-decoration-color: currentColor; }
-.swift-hero-badge { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--inv-badge-border); border-radius: 999px; padding: 8px 16px; background: var(--inv-badge-bg); color: var(--inv-soft); font-size: 10px; font-weight: 600; letter-spacing: .13em; }
+.swift-hero-badge { display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--inv-badge-border); border-radius: 999px; padding: 7px 14px; background: var(--inv-badge-bg); color: var(--inv-soft); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; }
 .swift-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #8cbdee; box-shadow: 0 0 12px #8ebeee; }
 .swift-badge-separator { color: var(--inv-muted); }
-.swift-hero-title { font-size: clamp(56px, 7.2vw, 106px); font-weight: 780; line-height: 1.06; letter-spacing: -.065em; margin: 30px auto 0; }
+.swift-hero-title { font-size: clamp(54px, 6.9vw, 100px); font-weight: 780; line-height: 1.05; letter-spacing: -.062em; margin: 26px auto 0; }
+.swift-hero-title .swift-keep { white-space: nowrap; }
 :lang(zh) .swift-hero-title { font-size: clamp(42px, 6vw, 82px); line-height: 1.22; letter-spacing: -.04em; }
 .swift-hero-gradient { background: linear-gradient(105deg, #a6ccff 8%, #97c5f2 46%, #93b5d8 73%, #a6ccff 100%); background-size: 200% auto; background-clip: text; color: transparent; animation: swift-gradient 12s ease-in-out infinite; }
-.swift-hero-description { max-width: 690px; margin: 24px auto 0; color: var(--inv-ink-2); font-size: 16px; line-height: 1.9; text-wrap: balance; }
+.swift-hero-description { max-width: 640px; margin: 22px auto 0; color: var(--inv-ink-2); font-size: 17px; line-height: 1.72; text-wrap: balance; }
 .swift-hero-description::first-line { color: var(--inv-ink-3); }
-.swift-hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 28px 0 30px; }
-.swift-button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 13px 21px; font-size: 13px; font-weight: 650; transition: transform .2s, box-shadow .2s, border-color .2s; flex-shrink: 0; }
+.swift-hero-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin: 26px 0 28px; }
+.swift-button { display: inline-flex; justify-content: center; align-items: center; gap: 10px; border-radius: 10px; padding: 13px 21px; font-size: 13.5px; font-weight: 650; transition: transform .2s, box-shadow .2s, border-color .2s; flex-shrink: 0; }
 .swift-button:hover { transform: translateY(-2px); }
 .swift-button-primary { background: linear-gradient(110deg, #4c89c6, #456789); color: #fff; border: 1px solid #95c3f245; box-shadow: 0 3px 16px #4478ac24; }
 .swift-button-primary:hover { box-shadow: 0 6px 24px #4478ac50; }
@@ -159,8 +164,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-button-outline { background: var(--home-surface); border: 1px solid var(--home-border); color: var(--home-ink); }
 .swift-hero-github { display: flex; align-items: center; gap: 7px; color: var(--inv-muted); font-size: 13px; margin-left: 8px; transition: color .2s; }
 .swift-hero-github:hover { color: var(--inv-ink); }
-.swift-hero-footnote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 9px; margin-top: 22px; font-size: 9px; color: var(--inv-muted); letter-spacing: .1em; }
-.swift-hero-footnote > span { height: 3px; width: 3px; border-radius: 50%; background: var(--inv-dot); }
+.swift-hero-footnote { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; margin-top: 24px; font-size: 11px; color: var(--inv-muted); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
 
 /* 居中的双安装终端：整块及短命令居中，长代码仍可单独滚动。 */
 .swift-install { width: min(100%, 640px); margin-inline: auto; border: 1px solid var(--inv-panel-border); border-radius: 14px; background: var(--inv-panel); backdrop-filter: blur(14px); box-shadow: 0 20px 70px #0003, inset 0 1px #fff04; overflow: hidden; }
@@ -169,59 +173,62 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-terminal-dots i { width: 6px; height: 6px; border-radius: 50%; background: #b48991; }
 .swift-terminal-dots i:nth-child(2) { background: #b9a57c; }
 .swift-terminal-dots i:nth-child(3) { background: #7ea49d; }
-.swift-install-caption { display: inline-flex; gap: 6px; align-items: center; color: var(--inv-muted); font-size: 9px; letter-spacing: .14em; }
-.swift-install-runtime { font-size: 10px; color: var(--inv-muted); }
+.swift-install-caption { display: inline-flex; gap: 6px; align-items: center; color: var(--inv-muted); font-size: 10.5px; letter-spacing: .1em; }
+.swift-install-runtime { font-size: 11px; color: var(--inv-muted); }
 .swift-install-tabs { display: flex; justify-content: center; gap: 4px; padding: 12px 10px 0; }
-.swift-install-tabs button { display: inline-flex; align-items: center; gap: 7px; border-radius: 7px; padding: 7px 14px; font-size: 12px; color: var(--inv-tab); transition: background .2s, color .2s; }
+.swift-install-tabs button { display: inline-flex; align-items: center; gap: 7px; border-radius: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--inv-tab); transition: background .2s, color .2s; }
 .swift-install-tabs button:hover { color: var(--inv-tab-hover); }
 .swift-install-tabs button[aria-selected=true] { background: var(--inv-tab-bg); color: var(--inv-tab-on); box-shadow: inset 0 0 0 1px var(--inv-badge-border); }
-.swift-install-command { display: flex; align-items: flex-start; justify-content: center; gap: 16px; margin: 20px 24px 13px; min-height: 68px; }
+.swift-install-command { display: flex; align-items: flex-start; justify-content: center; gap: 14px; margin: 16px 24px 6px; min-height: 44px; }
 .swift-install-command pre { min-width: 0; max-width: 100%; width: fit-content; margin: 4px 0 0; overflow-x: auto; text-align: left; font-size: 13px; line-height: 1.9; color: var(--inv-code); animation: swift-command-in .2s ease-out; }
 .swift-install-command .swift-copy { margin-top: 2px; border-color: var(--inv-panel-border); background: var(--inv-copy-bg); color: var(--inv-tab); }
-.swift-install-note { margin: 0 auto; max-width: 540px; padding: 0 18px 17px; font-size: 10px; line-height: 1.7; color: var(--inv-note); text-wrap: balance; min-height: 50px; }
-.swift-copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px; background: var(--color-fd-card); border: 1px solid var(--color-fd-border); border-radius: 8px; color: var(--color-fd-muted-foreground); font-size: 11px; transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0; }
+.swift-install-note { margin: 0 auto; max-width: 560px; padding: 4px 20px 16px; font-size: 11.5px; line-height: 1.6; color: var(--inv-note); text-wrap: balance; }
+.swift-copy { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 11px; background: var(--color-fd-card); border: 1px solid var(--color-fd-border); border-radius: 8px; color: var(--color-fd-muted-foreground); font-size: 11.5px; transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0; }
 .swift-copy:hover, .swift-copy[data-copied=true] { color: var(--color-fd-primary); border-color: var(--color-fd-ring); }
 .swift-copy-icon { width: 32px; height: 32px; padding: 0; }
 
 /* 模型生态和 News 采用低密度横向排版。 */
-.swift-ecosystem { padding-top: 38px; padding-bottom: 40px; text-align: center; }
-.swift-ecosystem > p { font-size: 9px; letter-spacing: .14em; color: var(--home-muted); }
-.swift-model-wordmarks { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 24px 48px; margin: 23px 0 32px; color: color-mix(in srgb, var(--home-ink) 65%, var(--home-muted)); }
-.swift-model-wordmarks > span { display: inline-flex; align-items: center; gap: 3px; font-size: 23px; font-weight: 720; letter-spacing: -.045em; }
+.swift-ecosystem { padding-top: 48px; padding-bottom: 46px; text-align: center; }
+.swift-ecosystem > p { font-size: 10.5px; letter-spacing: .1em; color: var(--home-muted); }
+.swift-model-wordmarks { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 24px 48px; margin: 20px 0 34px; color: color-mix(in srgb, var(--home-ink) 65%, var(--home-muted)); }
+.swift-model-wordmarks > span { display: inline-flex; align-items: center; gap: 3px; font-size: 22px; font-weight: 720; letter-spacing: -.045em; }
 .swift-model-wordmarks > span:nth-child(2) { font-weight: 620; }
 .swift-model-wordmarks > span:nth-child(3) { font-weight: 800; letter-spacing: -.02em; }
 .swift-model-wordmarks > span:nth-child(4) { font-weight: 480; }
 .swift-model-wordmarks > span:last-child { font-size: 19px; }
-.swift-news { display: flex; gap: 14px; align-items: center; max-width: 950px; margin: auto; border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 10px; padding: 13px 18px; text-align: left; font-size: 11px; }
-.swift-news-label { display: inline-flex; align-items: center; gap: 5px; color: var(--home-accent); font-weight: 700; font-size: 10px; }
+.swift-news { display: flex; gap: 16px; align-items: center; max-width: 980px; margin: auto; border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 12px; padding: 14px 20px; text-align: left; font-size: 12.5px; }
+.swift-news-label { display: inline-flex; align-items: center; gap: 5px; color: var(--home-accent); font-weight: 700; font-size: 10.5px; letter-spacing: .04em; }
 .swift-news time { color: var(--home-muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
-.swift-news p { min-width: 0; flex: 1; line-height: 1.65; color: var(--home-muted); }
+.swift-news p { min-width: 0; flex: 1; line-height: 1.7; color: var(--home-muted); }
 .swift-news p a { color: var(--home-ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--home-border); }
+.swift-news p strong { color: var(--home-ink); font-weight: 650; }
+.swift-news p code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: .92em; padding: 1px 5px; border-radius: 4px; background: var(--home-tint); border: 1px solid var(--home-border); color: var(--home-ink); }
 .swift-news > a { color: var(--home-muted); flex-shrink: 0; }
 
 /* 功能展示：六个独立的组件动画，指针光晕与渐入互不依赖。 */
-.swift-capabilities { padding-top: 30px; padding-bottom: 78px; }
-.swift-section-heading { text-align: center; margin-bottom: 40px; }
-.swift-eyebrow { display: inline-flex; justify-content: center; align-items: center; gap: 7px; color: var(--home-accent); font-size: 9px; font-weight: 600; letter-spacing: .14em; }
-.swift-section-heading h2 { font-size: clamp(26px, 3vw, 40px); font-weight: 730; letter-spacing: -.04em; margin: 15px 0 14px; line-height: 1.25; text-wrap: balance; }
-.swift-section-heading p { font-size: 13px; line-height: 1.8; color: var(--home-muted); max-width: 620px; margin: 0 auto; text-wrap: balance; }
-.swift-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.swift-feature { --feature-color: #4f85bb; --spotlight-x: 50%; --spotlight-y: 0%; position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--home-border); border-radius: 16px; background: var(--home-surface); padding: 25px; transition: transform .3s, box-shadow .3s, border-color .3s; }
+.swift-capabilities { padding-top: 54px; padding-bottom: 88px; }
+.swift-section-heading { text-align: center; margin-bottom: 42px; }
+.swift-eyebrow { display: inline-flex; justify-content: center; align-items: center; gap: 7px; color: var(--home-accent); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; }
+.swift-section-heading h2 { font-size: clamp(28px, 3.1vw, 42px); font-weight: 730; letter-spacing: -.04em; margin: 14px 0; line-height: 1.25; text-wrap: balance; }
+.swift-section-heading p { font-size: 14.5px; line-height: 1.75; color: var(--home-muted); max-width: 620px; margin: 0 auto; text-wrap: balance; }
+.swift-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.swift-feature { --feature-color: #4f85bb; --spotlight-x: 50%; --spotlight-y: 0%; position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--home-border); border-radius: 14px; background: var(--home-surface); padding: 26px; transition: transform .3s, box-shadow .3s, border-color .3s; }
 .swift-feature::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: 0; background: radial-gradient(320px circle at var(--spotlight-x) var(--spotlight-y), color-mix(in srgb, var(--feature-color) 12%, transparent), transparent 75%); transition: opacity .3s; pointer-events: none; }
-.swift-feature:hover, .swift-feature:focus-within { transform: translateY(-5px); border-color: color-mix(in srgb, var(--feature-color) 40%, var(--home-border)); box-shadow: 0 16px 38px color-mix(in srgb, var(--feature-color) 10%, transparent); }
 .swift-feature:hover::before, .swift-feature:focus-within::before { opacity: 1; }
+/* 位移动效由文件后部的 .swift-feature:hover 统一提供（带倾角），这里只管边界与投影。 */
+.swift-feature:hover, .swift-feature:focus-within { border-color: color-mix(in srgb, var(--feature-color) 40%, var(--home-border)); box-shadow: 0 16px 38px color-mix(in srgb, var(--feature-color) 10%, transparent); }
 .swift-feature-methods { --feature-color: #6489cf; }
 .swift-feature-hardware { --feature-color: #4b9aa4; }
 .swift-feature-remote { --feature-color: #5c87b1; }
 .swift-feature-tools { --feature-color: #617c97; }
-.swift-feature-top { display: flex; align-items: center; gap: 9px; font-size: 8px; letter-spacing: .055em; font-weight: 650; color: var(--home-muted); }
-.swift-feature-icon { display: inline-flex; padding: 7px; border-radius: 9px; background: color-mix(in srgb, var(--feature-color) 10%, transparent); color: var(--feature-color); flex-shrink: 0; }
-.swift-feature-number { margin-left: auto; font-size: 10px; color: var(--home-muted); opacity: .5; }
-.swift-feature h3 { font-size: 21px; font-weight: 670; line-height: 1.35; letter-spacing: -.035em; margin: 12px 0 12px; }
-.swift-feature-description { color: var(--home-muted); line-height: 1.85; font-size: 12px; }
-.swift-feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; margin-bottom: 19px; }
-.swift-feature-tags span { font-size: 9px; color: var(--home-muted); border: 1px solid var(--home-border); border-radius: 5px; padding: 3px 6px; }
-.swift-feature-link { display: inline-flex; gap: 8px; align-items: center; width: fit-content; font-size: 11px; font-weight: 650; margin-top: auto; color: var(--home-accent); }
+.swift-feature-top { display: flex; align-items: center; gap: 9px; font-size: 10.5px; letter-spacing: .01em; font-weight: 620; color: var(--home-muted); }
+.swift-feature-icon { display: inline-flex; padding: 6px; border-radius: 8px; background: color-mix(in srgb, var(--feature-color) 10%, transparent); color: var(--feature-color); flex-shrink: 0; }
+.swift-feature h3 { font-size: 22px; font-weight: 670; line-height: 1.3; letter-spacing: -.035em; margin: 13px 0 11px; }
+.swift-feature-description { color: var(--home-muted); line-height: 1.7; font-size: 13.5px; }
+.swift-feature-tags { display: flex; flex-wrap: wrap; gap: 0; margin-top: 16px; margin-bottom: 20px; }
+.swift-feature-tags span { font-size: 11px; color: var(--home-muted); }
+.swift-feature-tags span + span::before { content: '·'; margin: 0 7px; color: color-mix(in srgb, var(--home-ink) 25%, transparent); }
+.swift-feature-link { display: inline-flex; gap: 8px; align-items: center; width: fit-content; font-size: 12.5px; font-weight: 650; margin-top: auto; color: var(--home-accent); }
 .swift-feature-link svg { transition: transform .2s; }
 .swift-feature-link:hover svg { transform: translateX(4px); }
 .swift-model-orbit, .swift-methods-visual, .swift-chip-visual, .swift-code-visual, .swift-remote-visual, .swift-tool-visual { height: 150px; margin-top: 12px; min-width: 0; position: relative; }
@@ -229,7 +236,7 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-orbit-ring { position: absolute; width: 82%; height: 108px; border: 1px dashed color-mix(in srgb, var(--feature-color) 27%, transparent); border-radius: 50%; transform: rotate(-15deg); }
 .swift-orbit-ring-inner { width: 57%; height: 77px; transform: rotate(23deg); border-style: solid; opacity: .5; }
 .swift-orbit-core { display: grid; place-items: center; width: 54px; height: 54px; color: var(--feature-color); background: var(--home-tint); border: 1px solid color-mix(in srgb, var(--feature-color) 25%, transparent); border-radius: 14px; box-shadow: 0 0 35px color-mix(in srgb, var(--feature-color) 14%, transparent); animation: swift-core-pulse 5s ease-in-out infinite; }
-.swift-orbit-label { position: absolute; border-radius: 6px; border: 1px solid var(--home-border); background: var(--home-surface); padding: 5px 9px; font-size: 10px; color: var(--home-muted); box-shadow: 0 3px 12px #12181e05; animation: swift-float 6s ease-in-out infinite; }
+.swift-orbit-label { position: absolute; border-radius: 6px; border: 1px solid var(--home-border); background: var(--home-surface); padding: 5px 9px; font-size: 10.5px; color: var(--home-muted); box-shadow: 0 3px 12px #12181e05; animation: swift-float 6s ease-in-out infinite; }
 .orbit-0 { top: 7%; left: 12%; }
 .orbit-1 { top: 10%; right: 5%; animation-delay: -2s; }
 .orbit-2 { top: 49%; left: 0; animation-delay: -3s; }
@@ -237,45 +244,45 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .orbit-4 { top: 48%; right: 0; animation-delay: -1s; }
 .orbit-5 { bottom: 4%; right: 13%; animation-delay: -2s; }
 .swift-methods-visual { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: center; }
-.swift-methods-visual > span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 7px; height: 36px; font-size: 9px; color: var(--home-muted); animation: swift-method-pulse 5s var(--delay) ease-in-out infinite; }
+.swift-methods-visual > span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 7px; height: 34px; font-size: 10px; color: var(--home-muted); animation: swift-method-pulse 5s var(--delay) ease-in-out infinite; }
 .swift-methods-visual > span i { width: 4px; height: 4px; background: var(--feature-color); border-radius: 50%; }
 .swift-methods-line { position: absolute; left: 5%; right: 5%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, var(--feature-color), transparent); opacity: .3; }
 .swift-chip-visual { display: grid; place-items: center; }
 .swift-chip { display: grid; place-items: center; gap: 2px; z-index: 1; height: 78px; width: 78px; border: 1px solid color-mix(in srgb, var(--feature-color) 45%, transparent); outline: 6px solid color-mix(in srgb, var(--feature-color) 7%, transparent); border-radius: 12px; background: var(--home-surface); color: var(--feature-color); box-shadow: 0 0 40px color-mix(in srgb, var(--feature-color) 12%, transparent); }
-.swift-chip span { font-size: 8px; font-weight: 700; letter-spacing: .1em; }
+.swift-chip span { font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .swift-chip-lines { position: absolute; inset: 25px 10px; background: repeating-linear-gradient(0deg, transparent 0 15px, color-mix(in srgb, var(--feature-color) 18%, transparent) 15px 16px); mask-image: radial-gradient(ellipse, #000, transparent 78%); }
-.swift-chip-label { position: absolute; font-size: 9px; color: var(--home-muted); background: var(--home-surface); border: 1px solid var(--home-border); border-radius: 5px; padding: 5px 8px; }
+.swift-chip-label { position: absolute; font-size: 9.5px; color: var(--home-muted); background: var(--home-surface); border: 1px solid var(--home-border); border-radius: 5px; padding: 5px 8px; }
 .chip-left { left: 1%; top: 39%; }
 .chip-right { right: 1%; top: 39%; }
 .chip-bottom { bottom: 0; }
-.swift-code-visual { display: flex; flex-direction: column; justify-content: center; gap: 12px; border-radius: 9px; padding: 18px; background: var(--inv-code-bg); color: var(--inv-code-ink); font-family: Menlo, Consolas, monospace; font-size: 10px; line-height: 1.6; border: 1px solid var(--inv-code-border); }
+.swift-code-visual { display: flex; flex-direction: column; justify-content: center; gap: 12px; border-radius: 9px; padding: 18px; background: var(--inv-code-bg); color: var(--inv-code-ink); font-family: Menlo, Consolas, monospace; font-size: 10.5px; line-height: 1.6; border: 1px solid var(--inv-code-border); }
 .swift-code-purple { color: var(--inv-code-purple); }
 .swift-code-cyan { color: var(--inv-code-cyan); }
 .swift-code-muted { color: var(--inv-code-muted); }
 .swift-cursor { display: inline-block; width: 5px; height: 11px; background: var(--inv-code-purple); margin-left: 5px; vertical-align: middle; animation: swift-cursor 1.3s steps(2) infinite; }
 .swift-remote-visual { display: flex; align-items: center; justify-content: center; gap: 5px; }
 .swift-remote-visual > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; color: var(--feature-color); border: 1px solid var(--home-border); background: var(--home-surface); border-radius: 9px; width: 61px; height: 67px; flex-shrink: 0; }
-.swift-remote-visual > div span { font-size: 8px; color: var(--home-muted); }
+.swift-remote-visual > div span { font-size: 9px; color: var(--home-muted); }
 .swift-remote-visual > .swift-remote-server { width: 95px; height: 82px; border-color: color-mix(in srgb, var(--feature-color) 40%, var(--home-border)); background: color-mix(in srgb, var(--feature-color) 5%, var(--home-surface)); }
 .swift-packet-track { flex: 1; height: 1px; position: relative; background: color-mix(in srgb, var(--feature-color) 25%, transparent); overflow: visible; }
 .swift-packet-track i { position: absolute; top: -2px; left: 0; width: 4px; height: 4px; border-radius: 50%; background: var(--feature-color); animation: swift-packet 3s linear infinite; }
 .swift-packet-track i:nth-child(2) { animation-delay: -1s; }
 .swift-packet-track i:nth-child(3) { animation-delay: -2s; }
 .swift-tool-visual { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-content: center; }
-.swift-tool-visual span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 75px; gap: 10px; border: 1px solid var(--home-border); border-radius: 10px; background: var(--home-surface); color: var(--home-muted); font-size: 8px; transition: transform .3s; }
+.swift-tool-visual span { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 75px; gap: 10px; border: 1px solid var(--home-border); border-radius: 10px; background: var(--home-surface); color: var(--home-muted); font-size: 9px; transition: transform .3s; }
 .swift-tool-visual span svg { color: var(--feature-color); }
 .swift-feature:hover .swift-tool-visual span:nth-child(odd) { transform: translateY(-6px); }
 .swift-feature:hover .swift-tool-visual span:nth-child(even) { transform: translateY(6px); }
 
 /* 工作台展示和页尾，不允许位图或长代码撑开布局。 */
-.swift-workbench { padding-bottom: 32px; }
-.swift-workbench-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); gap: 40px; padding: 48px 0 48px 44px; background: var(--inv-bg-strong); color: var(--inv-ink); border: 1px solid var(--inv-border); border-radius: 20px; overflow: hidden; position: relative; }
+.swift-workbench { padding-bottom: 36px; }
+.swift-workbench-card { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.2fr); gap: 44px; padding: 46px 0 46px 46px; background: var(--inv-bg-strong); color: var(--inv-ink); border: 1px solid var(--inv-border); border-radius: 18px; overflow: hidden; position: relative; }
 .swift-workbench-card::before { content: ''; position: absolute; pointer-events: none; inset: 0; background: radial-gradient(ellipse at 90% 70%, #45617c24, transparent 68%); }
 .swift-workbench-copy { position: relative; z-index: 1; min-width: 0; }
 .swift-workbench-copy .swift-eyebrow { color: var(--inv-eyebrow); }
-.swift-workbench-copy h2 { font-size: 36px; font-weight: 680; line-height: 1.2; letter-spacing: -.045em; margin: 17px 0; text-wrap: balance; }
-.swift-workbench-copy > p { font-size: 12px; line-height: 1.9; color: var(--inv-ink-2); }
-.swift-workbench-tags { display: flex; gap: 14px; margin: 23px 0 28px; color: var(--inv-soft-2); font-size: 10px; flex-wrap: wrap; }
+.swift-workbench-copy h2 { font-size: 34px; font-weight: 680; line-height: 1.18; letter-spacing: -.042em; margin: 15px 0 16px; text-wrap: balance; }
+.swift-workbench-copy > p { font-size: 13.5px; line-height: 1.72; color: var(--inv-ink-2); }
+.swift-workbench-tags { display: flex; gap: 16px; margin: 20px 0 26px; color: var(--inv-soft-2); font-size: 11.5px; flex-wrap: wrap; }
 .swift-workbench-tags span::before { content: '·'; color: var(--inv-soft-3); margin-right: 6px; }
 .swift-workbench-preview { min-width: 0; width: 100%; align-self: center; z-index: 1; border: 1px solid var(--inv-preview-border); border-radius: 12px 0 0 12px; overflow: hidden; transform: perspective(1200px) rotateY(-6deg); box-shadow: -10px 20px 60px var(--inv-shadow); background: var(--inv-preview-bg); }
 .swift-workbench-preview img { display: block; width: 100%; height: auto; }
@@ -283,32 +290,30 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
 .swift-async-card { grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr); padding: 32px; }
 .swift-async-card .swift-workbench-preview { transform: perspective(1200px) rotateY(6deg); border-radius: 12px; box-shadow: 10px 20px 60px var(--inv-shadow); }
 .swift-async-card .swift-workbench-copy { align-self: center; }
-.swift-async-card .swift-workbench-copy > p { font-size: 13px; }
 /* 训练服务基础设施：沿用 TrainBench 的左文右图与向左倾斜，整张卡片是进入文档的链接。 */
 .swift-infra-card { transition: border-color .2s; }
 .swift-infra-card:hover { border-color: var(--inv-soft-3); }
-.swift-infra-card .swift-workbench-copy > p { font-size: 13px; }
-.swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; font-size: 9px; color: var(--inv-code-muted); }
-.swift-window-tag { font-size: 7px; letter-spacing: .1em; }
-.swift-performance { padding-block: 20px 64px; }
-.swift-performance-card { display: flex; align-items: center; gap: 24px; border: 1px solid var(--home-border); border-radius: 16px; padding: 28px 32px; background: var(--home-surface); }
+.swift-window-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 9px 14px; font-size: 10px; color: var(--inv-code-muted); }
+.swift-window-tag { font-size: 8.5px; letter-spacing: .08em; }
+.swift-performance { padding-block: 30px 70px; }
+.swift-performance-card { display: flex; align-items: center; gap: 24px; border: 1px solid var(--home-border); border-radius: 14px; padding: 26px 30px; background: var(--home-surface); }
 .swift-performance-icon { display: grid; place-items: center; width: 52px; height: 52px; background: var(--home-tint); color: var(--home-accent); border-radius: 14px; flex-shrink: 0; }
 .swift-performance-card > div { flex: 1; min-width: 0; }
-.swift-performance-card h2 { font-size: 21px; font-weight: 650; letter-spacing: -.03em; margin: 7px 0; }
-.swift-performance-card p { font-size: 11px; color: var(--home-muted); line-height: 1.8; }
-.swift-community { padding-top: 36px; padding-bottom: 74px; }
+.swift-performance-card h2 { font-size: 22px; font-weight: 650; letter-spacing: -.03em; margin: 6px 0; }
+.swift-performance-card p { font-size: 13px; color: var(--home-muted); line-height: 1.7; }
+.swift-community { padding-top: 44px; padding-bottom: 84px; }
 .swift-community-links { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-.swift-community-links > a, .swift-community-links > span > button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--home-border); background: var(--home-surface); color: var(--home-ink); border-radius: 8px; padding: 10px 16px; font-size: 11px; transition: border-color .2s; }
+.swift-community-links > a, .swift-community-links > span > button { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--home-border); background: var(--home-surface); color: var(--home-ink); border-radius: 8px; padding: 10px 16px; font-size: 12.5px; transition: border-color .2s; }
 .swift-community-links > a:hover, .swift-community-links > span > button:hover { border-color: var(--home-accent); }
 .swift-citation { border: 1px solid var(--home-border); border-radius: 12px; padding: 16px 20px; max-width: 760px; margin: 40px auto 0; background: var(--home-surface); }
-.swift-citation > div { display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.swift-citation > div { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .swift-citation > div > svg { color: var(--home-accent); flex-shrink: 0; }
 .swift-citation .swift-copy { margin-left: auto; }
 .swift-citation details { margin-top: 9px; color: var(--home-muted); }
-.swift-citation summary { font-size: 10px; cursor: pointer; width: fit-content; }
-.swift-citation pre { max-width: 100%; overflow-x: auto; font-size: 10px; line-height: 1.8; margin: 14px 0 0; border-top: 1px solid var(--home-border); padding-top: 14px; }
-.swift-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--home-border); padding-top: 24px; padding-bottom: 24px; font-size: 10px; color: var(--home-muted); }
-.swift-footer > span:first-child { color: var(--home-ink); font-size: 11px; font-weight: 650; letter-spacing: .07em; }
+.swift-citation summary { font-size: 11.5px; cursor: pointer; width: fit-content; }
+.swift-citation pre { max-width: 100%; overflow-x: auto; font-size: 11px; line-height: 1.75; margin: 14px 0 0; border-top: 1px solid var(--home-border); padding-top: 14px; }
+.swift-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; border-top: 1px solid var(--home-border); padding-top: 24px; padding-bottom: 24px; font-size: 12px; color: var(--home-muted); }
+.swift-footer > span:first-child { color: var(--home-ink); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
 .swift-footer-cross { color: var(--home-accent); padding-inline: 4px; }
 
 .swift-reveal { opacity: 1; transition: opacity .6s ease, transform .6s ease; }
@@ -330,21 +335,23 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-workbench-card { gap: 26px; padding-left: 32px; }
   .swift-workbench-copy h2 { font-size: 30px; }
 }
-@media (max-width: 760px) {
-  .swift-header-inner { height: 60px; padding-inline: 16px; gap: 12px; }
+@media (max-width: 960px) {
+  .swift-header-inner { gap: 14px; }
   .swift-header-links { display: none; }
   .swift-menu-toggle { display: inline-flex; }
+  .swift-header-social { display: none; }
+}
+@media (max-width: 760px) {
+  .swift-header-inner { height: 60px; padding-inline: 16px; gap: 12px; }
   .swift-header-tools { gap: 2px; }
   .swift-header-divider { margin-inline: 3px; }
-  .swift-header-social { display: none; }
   .swift-container { padding-inline: 20px; }
   .swift-hero-content { padding-top: 54px; padding-bottom: 36px; }
-  .swift-hero-title { font-size: clamp(52px, 11vw, 78px); }
+  .swift-hero-title { font-size: clamp(46px, 11vw, 78px); }
   :lang(zh) .swift-hero-title { font-size: clamp(34px, 8vw, 56px); }
-  .swift-hero-description { font-size: 13px; max-width: 500px; }
+  .swift-hero-description { font-size: 14.5px; max-width: 500px; }
   .swift-hero-actions { gap: 9px; margin-block: 23px 26px; }
   .swift-hero-github { display: none; }
-  .swift-hero-badge { font-size: 8px; }
   .swift-install-command { margin-inline: 15px; gap: 10px; }
   .swift-install-command pre { font-size: 11px; }
   .swift-model-wordmarks { gap: 18px 27px; }
@@ -353,8 +360,8 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-news p { flex-basis: 85%; order: 1; }
   .swift-news > a { margin-left: auto; }
   .swift-capabilities { padding-top: 18px; padding-bottom: 48px; }
-  .swift-feature { padding: 20px; }
-  .swift-feature h3 { font-size: 19px; }
+  .swift-feature { padding: 22px; }
+  .swift-feature h3 { font-size: 20px; }
   .swift-feature-grid { gap: 12px; }
   .swift-workbench-card { grid-template-columns: minmax(0, 1fr); padding: 30px 24px 0; gap: 25px; }
   .swift-workbench-copy { text-align: center; }
@@ -374,20 +381,16 @@ a.swift-hero-menu-item:hover, a.swift-hero-menu-item:focus-visible { background:
   .swift-header-theme { padding: 3px; }
   .swift-header-theme svg { width: 22px; height: 22px; padding: 5px; }
   .swift-feature-grid { grid-template-columns: minmax(0, 1fr); }
-  .swift-feature { padding: 25px; }
   .swift-model-wordmarks > span { font-size: 18px; }
   .swift-model-wordmarks { gap: 18px 24px; }
   .swift-button { padding: 12px 18px; font-size: 12px; }
   .swift-section-heading { margin-bottom: 28px; }
-  .swift-section-heading p { font-size: 12px; }
-  .swift-hero-footnote { letter-spacing: .025em; font-size: 8px; }
+  .swift-section-heading p { font-size: 13.5px; }
   .swift-install-runtime { display: none; }
-  .swift-install-caption { font-size: 8px; }
-  .swift-install-tabs button { padding-inline: 11px; font-size: 11px; }
-  .swift-install-note { font-size: 9px; }
+  .swift-install-tabs button { padding-inline: 11px; }
+  .swift-install-note { font-size: 11px; }
   .swift-citation { padding: 14px; }
-  .swift-citation > div { flex-wrap: wrap; font-size: 11px; }
-  .swift-citation .swift-copy { font-size: 10px; }
+  .swift-citation > div { flex-wrap: wrap; font-size: 12px; }
 }
 @media (max-width: 380px) {
   .swift-header-inner { padding-inline: 12px; gap: 6px; }

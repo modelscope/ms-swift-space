@@ -16,9 +16,13 @@ import news from '@/content/news.json';
 import siteData from '@/content/site-data.json';
 import perf from '@/content/perf.json';
 
-// README 的 examples 链接属于代码仓库，组织/模型链接属于 ModelScope 模型页。
+// README 的行内标记只用到链接、反引号与粗体三类：链接按来源归位，代码与强调不再把符号显示给读者。
 function NewsText({ markdown }: { markdown: string }) {
-  return markdown.split(/(\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+  return markdown.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
+    const code = part.match(/^`([^`]+)`$/);
+    if (code) return <code key={i}>{code[1]}</code>;
+    const bold = part.match(/^\*\*([^*]+)\*\*$/);
+    if (bold) return <strong key={i}>{bold[1]}</strong>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!link) return <span key={i}>{part}</span>;
     const href = /^https?:\/\//.test(link[2]) ? link[2]
@@ -85,27 +89,27 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
   const n = zh ? news.zh : news.en;
   const docs = `/${lang}/docs/${LATEST_VERSION}/`;
   const features = [
-    { kind: 'models', icon: Boxes, label: 'MODEL ECOSYSTEM', title: zh ? 'Day0 支持新模型' : 'Day-0 support for new models',
+    { kind: 'models', icon: Boxes, label: 'Model ecosystem', title: zh ? 'Day0 支持新模型' : 'Day-0 support for new models',
       body: zh ? `${siteData.modelCount} 个模型，覆盖语言，多模态，embedding 与 reranker 模型。`
         : `${siteData.modelCount} models for language, multimodal, embedding and reranker training.`,
       href: `${docs}get-started/models-and-datasets/`, tags: ['Qwen', 'DeepSeek', 'GLM', 'Gemma', 'Llama'] },
-    { kind: 'methods', icon: Layers, label: 'TRAINING & ALIGNMENT', title: zh ? '完善的训练方式' : 'Training methods',
+    { kind: 'methods', icon: Layers, label: 'Training & alignment', title: zh ? '完善的训练方式' : 'Training methods',
       body: zh ? '预训练，SFT，偏好对齐，在线 RL 与蒸馏使用同一套命令与配置；支持 Agentic 训练与多种任务头。'
         : 'Pre-training, SFT, preference alignment, online RL and distillation share one CLI and config; Agentic training and multiple task heads included.',
       href: `${docs}get-started/quick-start/`, tags: ['PT', 'SFT', 'DPO', 'GRPO', 'GKD', 'Agentic'] },
-    { kind: 'hardware', icon: Cpu, label: 'HARDWARE FLEXIBILITY', title: zh ? '多硬件环境支持' : 'Multiple hardware backends',
+    { kind: 'hardware', icon: Cpu, label: 'Hardware flexibility', title: zh ? '多硬件环境支持' : 'Multiple hardware backends',
       body: zh ? '支持 NVIDIA GPU，昇腾 NPU 以及更多硬件平台，提供 Transformers 与 Megatron 等多种训练后端和多种并行方式。'
         : 'NVIDIA GPUs, Ascend NPUs and more hardware platforms, with Transformers and Megatron backends and several parallelism options.',
       href: `${docs}platforms/`, tags: ['CUDA', 'Ascend NPU', 'HF', 'Megatron'] },
-    { kind: 'custom', icon: Terminal, label: 'OWN YOUR TRAINING LOOP', title: zh ? '灵活定制的训练过程' : 'Customizable training',
+    { kind: 'custom', icon: Terminal, label: 'Own your training loop', title: zh ? '灵活定制的训练过程' : 'Customizable training',
       body: zh ? '命令行开箱即用，Config 与代码 API 可以组合使用；loss，reward，数据与模板均支持自定义，无需重写训练栈。'
         : 'The CLI works out of the box and composes with Config and code APIs; loss, reward, data and templates are customizable without rewriting the training stack.',
       href: `${docs}interfaces/plugins/`, tags: ['CLI', 'Config', 'Code API', 'Plugins'] },
-    { kind: 'remote', icon: Network, label: 'LOCAL CODE · REMOTE COMPUTE', title: zh ? '同命令远程训练' : 'Remote training with the same command',
+    { kind: 'remote', icon: Network, label: 'Local code · remote compute', title: zh ? '同命令远程训练' : 'Remote training with the same command',
       body: zh ? '通过 --mode remote 连接远程训练服务（twinkle-server），驱动逻辑留在本地，训练计算在远端集群执行，命令行与配置不变。'
         : 'Connect to a remote training service (twinkle-server) with --mode remote; the driver stays local while training runs on the remote cluster, with the same CLI and config.',
       href: `${docs}interfaces/server-client/`, tags: ['Ray', 'Remote', 'twinkle-server'] },
-    { kind: 'tools', icon: Wrench, label: 'THE COMPLETE TOOLCHAIN', title: zh ? '全功能工具箱' : 'Complete toolchain',
+    { kind: 'tools', icon: Wrench, label: 'The complete toolchain', title: zh ? '全功能工具箱' : 'Complete toolchain',
       body: zh ? 'Benchmark评测，量化，推理与部署命令，配合可组合的 twinkle 组件，覆盖从实验到应用的完整流程。'
         : 'Benchmark evaluation, quantization, inference and deployment commands, with composable twinkle components covering the full workflow.',
       href: `${docs}interfaces/cli/`, tags: ['EvalScope', 'vLLM', 'SGLang', 'Quantization'] },
@@ -121,7 +125,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="swift-hero-content swift-container">
           <div className="swift-hero-badge"><span className="swift-live-dot" /> MS-SWIFT 5 <span className="swift-badge-separator">/</span> BUILT ON <a href={site.repos.twinkle} target="_blank" rel="noreferrer">TWINKLE</a></div>
           <h1 id="hero-heading" className="swift-hero-title">
-            {zh ? '欢迎使用 MS-SWIFT 5' : 'Meet MS-SWIFT 5'}
+            {zh ? <>欢迎使用 <span className="swift-keep">MS-SWIFT</span> 5</> : <>Meet <span className="swift-keep">MS-SWIFT</span> 5</>}
           </h1>
           <p className="swift-hero-description">
             {zh ? 'Day0 支持新模型的一站式大模型训练框架，全量训练工具开箱即用。' : 'An all-in-one large-model training framework with day-0 support for new models and a complete training toolchain out of the box.'}
@@ -134,12 +138,12 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <a href={site.repos.swift} className="swift-hero-github" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowRight size={14} /></a>
           </div>
           <InstallPanel zh={zh} />
-          <div className="swift-hero-footnote"><span />OPEN SOURCE<span />CLI · CODE API · WEBUI<span />{LATEST_VERSION}</div>
+          <div className="swift-hero-footnote">{zh ? '开源' : 'Open source'} · CLI · Code API · WebUI · {LATEST_VERSION}</div>
         </div>
       </section>
 
       <section className="swift-ecosystem swift-container" aria-label={zh ? '支持的模型生态' : 'Model ecosystem'}>
-        <p>{zh ? 'DAY0 支持的模型（部分）' : 'A SAMPLE OF DAY-0 SUPPORTED MODELS'}</p>
+        <p>{zh ? 'Day0 支持的模型（部分）' : 'A sample of day-0 supported models'}</p>
         <div className="swift-model-wordmarks">
           <span>Qwen</span><span>DeepSeek</span><span>GLM</span><span>Kimi</span><span>MiniMax</span><span>Gemma</span>
         </div>
@@ -160,7 +164,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
         <div className="swift-feature-grid">
           {features.map((feature, i) => (
             <Reveal key={feature.kind} className={`swift-feature swift-feature-${feature.kind}`} delay={i * 45}>
-              <div className="swift-feature-top"><span className="swift-feature-icon"><feature.icon size={19} /></span><span>{feature.label}</span><span className="swift-feature-number">0{i + 1}</span></div>
+              <div className="swift-feature-top"><span className="swift-feature-icon"><feature.icon size={19} /></span><span>{feature.label}</span></div>
               <FeatureVisual kind={feature.kind} />
               <h3>{feature.title}</h3><p className="swift-feature-description">{feature.body}</p>
               <div className="swift-feature-tags">{feature.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
