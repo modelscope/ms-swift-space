@@ -41,7 +41,7 @@
     "swift": {
       "repo": "https://github.com/modelscope/ms-swift.git",
       "branch": "dev-swift-v5",
-      "commit": "72c9de807278d6b03061934a01d245ff822e80aa"
+      "commit": "f354ef8992e9f38424e93b4f61daf08fd6fc5f6b"
     },
     "twinkle": {
       "repo": "https://github.com/modelscope/twinkle.git",
@@ -50,7 +50,7 @@
     "regression": {
       "repo": "https://github.com/tastelikefeet/swift5-regression-exps.git",
       "branch": "main",
-      "commit": "2a5b889a1cc34b8f2c1d0d808c6e184bf1c8127f"
+      "commit": "1ee6efe60bae1160cf185e43dfded52037f4e62b"
     }
   }
 }
