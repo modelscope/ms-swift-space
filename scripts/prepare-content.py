@@ -1040,6 +1040,8 @@ def main():
         check_source("swift", roots["swift"], manifest["sources"]["swift"])
     for v in versions:
         print(f"[prepare-content] docs version {v['id']} ({v['ref']} @ {v['commit'][:9]}): {v['label']}")
+    # content/ is generated, so a fresh CI checkout has no directory to write into yet.
+    (WEB_ROOT / "content").mkdir(parents=True, exist_ok=True)
     (WEB_ROOT / "content" / "versions.json").write_text(
         json.dumps([{k: v for k, v in ver.items() if k != "dir"} for ver in versions], indent=2, ensure_ascii=False) + "\n"
     )
