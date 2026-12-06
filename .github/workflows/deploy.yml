@@ -5,6 +5,10 @@ on:
   push:
     branches: ['main']
   workflow_dispatch:
+  # Content is pulled from ms-swift / twinkle at build time, so their merges notify this repo
+  # via repository_dispatch (see notify-sites.yml in those repos) instead of pushing here.
+  repository_dispatch:
+    types: [docs-updated]
 
 permissions:
   contents: read
