@@ -20,6 +20,7 @@ content/cli-params.json
 content/perf-page.json
 content/news.json
 content/site-data.json
+content/versions.json
 content/perf.json
 public/images/*
 # brand marks are hand-derived (icon crop of the ms-swift lockup), not produced by prepare-content.py

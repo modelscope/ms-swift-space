@@ -1,6 +1,6 @@
 // Copyright (c) ModelScope Contributors. All rights reserved.
 
-import type { AnchorHTMLAttributes, ComponentType, VideoHTMLAttributes } from 'react';
+import type { VideoHTMLAttributes } from 'react';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { Tab, Tabs, TabsList, TabsTrigger } from 'fumadocs-ui/components/tabs';
@@ -19,15 +19,6 @@ function ArchitectureDiagram({ src, alt }: { src: string; alt: string }) {
 function DocumentationVideo({ src, poster, ...props }: VideoHTMLAttributes<HTMLVideoElement>) {
   const resolve = (path?: string) => path?.startsWith('/') && !path.startsWith('//') ? asset(path) : path;
   return <video {...props} src={typeof src === 'string' ? resolve(src) : src} poster={resolve(poster)} />;
-}
-
-// Pages link to other site sections with root-absolute paths (/zh/docs/...);
-// GitHub Pages serves the site under a base path, so prefix those here.
-function withBasePath(Link: ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>>) {
-  return function SiteLink({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-    const prefixed = typeof href === 'string' && href.startsWith('/') ? `${BASE_PATH}${href}` : href;
-    return <Link href={prefixed} {...props} />;
-  };
 }
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
@@ -52,8 +43,10 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     CliParams,
     ...components,
   };
-  const Link = merged.a as ComponentType<AnchorHTMLAttributes<HTMLAnchorElement>> | undefined;
-  if (Link) merged.a = withBasePath(Link);
+  /* No base-path handling for links here: pages pass createRelativeLink's component, which renders
+     fumadocs' Link (next/link) and next/link applies basePath itself. Prefixing root-absolute
+     links (/zh/...) on top of it produced /ms-swift-space/ms-swift-space/zh/... in every page
+     built with SITE_BASE_PATH set. */
   return merged;
 }
 

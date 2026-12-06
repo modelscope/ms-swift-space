@@ -34,8 +34,10 @@ jobs:
           node-version: 22
           cache: npm
 
-      # Content sources follow the branch head from content-sources.json (main by default,
-      # dev-swift-v5 until ms-swift 5.0 / twinkle 1.0 are released).
+      # Content sources follow the branch head from content-sources.json. The ms-swift checkout
+      # is the development branch behind the `latest` docs version until ms-swift 5.0; release
+      # tags and main are read by scripts/prepare-content.py itself (shallow clones when this
+      # checkout lacks the commit).
       - name: Read content sources
         id: sources
         run: |

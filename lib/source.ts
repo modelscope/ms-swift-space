@@ -1,26 +1,22 @@
 // Copyright (c) ModelScope Contributors. All rights reserved.
 
 import { loader } from 'fumadocs-core/source';
-import { docsV5Dev, blog, webui, services, components } from 'fumadocs-mdx:collections/server';
+import * as collections from 'fumadocs-mdx:collections/server';
+import { versionMeta } from './versions';
 import { i18n } from './i18n';
 
-// Docs are versioned. Each version has its own content baseline and loader;
-// the version id is the first URL segment after /docs/.
-export const docVersions = [
-  {
-    id: '5.0.0.dev',
-    label: '5.0.0.dev',
-    note: { en: 'Development version', zh: '开发版本' },
-    source: loader({
-      baseUrl: '/docs/5.0.0.dev',
-      i18n,
-      source: docsV5Dev.toFumadocsSource(),
-    }),
-  },
-] as const;
+type DocsCollection = typeof collections.docsV0;
+const docsCollection = (slot: number): DocsCollection =>
+  (collections as unknown as Record<string, DocsCollection>)[`docsV${slot}`];
+
+// Docs are versioned: `latest`, then each release tag. Every version has its own content
+// directory and loader; the version id is the first URL segment after /docs/.
+export const docVersions = versionMeta.map((v, slot) => ({
+  ...v,
+  source: loader({ baseUrl: `/docs/${v.id}`, i18n, source: docsCollection(slot).toFumadocsSource() }),
+}));
 
 export type DocVersion = (typeof docVersions)[number];
-export const LATEST_VERSION = docVersions[0].id;
 
 export function versionById(id: string | undefined): DocVersion | undefined {
   return docVersions.find((v) => v.id === id);
@@ -29,26 +25,26 @@ export function versionById(id: string | undefined): DocVersion | undefined {
 export const blogSource = loader({
   baseUrl: '/blog',
   i18n,
-  source: blog.toFumadocsSource(),
+  source: collections.blog.toFumadocsSource(),
 });
 
 export const webuiSource = loader({
   baseUrl: '/webui',
   i18n,
-  source: webui.toFumadocsSource(),
+  source: collections.webui.toFumadocsSource(),
 });
 
 export const servicesSource = loader({
   baseUrl: '/services',
   i18n,
-  source: services.toFumadocsSource(),
+  source: collections.services.toFumadocsSource(),
 });
 
 // Version-less: every docs version links to the same component reference.
 export const componentsSource = loader({
   baseUrl: '/components',
   i18n,
-  source: components.toFumadocsSource(),
+  source: collections.components.toFumadocsSource(),
 });
 
 /** All searchable sources (docs of every version + other sections). */

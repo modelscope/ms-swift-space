@@ -25,7 +25,9 @@ GitHub Pages must use **GitHub Actions** as its publishing source in the reposit
 - For a manual release, open **Actions → Deploy website to GitHub Pages → Run workflow** and select `main`.
 - Pull requests targeting `main` run the build workflow without deployment. Manually running the **Build** workflow also only builds the site.
 
-Each deployment checks out the latest commits from the branches in `content-sources.json`; no source commit is pinned. Prefer `main` for each source once it reaches ms-swift 5.0 or twinkle 1.0 respectively. Until then, use `dev-swift-v5`, which is the current setting for both sources.
+Each deployment checks out the latest commits from the branches in `content-sources.json`; no source commit is pinned.
+
+The docs versions are `latest` plus every ms-swift release tag of 5.0.0 or newer, listed from newest to oldest. `latest` is built from ms-swift `main` once `main` reaches 5.0; until then from the ms-swift branch in `content-sources.json`, which is why it is `dev-swift-v5` today. Tags and `main` are read by `scripts/prepare-content.py` straight from GitHub (a shallow clone under `.temp/` when the local checkout lacks the commit), so the checkout itself is never switched. The twinkle branch should be `main` once twinkle reaches 1.0.
 
 Upstream documentation changes alone do not trigger deployment. After publishing upstream changes, manually run the deployment workflow or push a site change to `main`.
 
@@ -38,7 +40,7 @@ npm ci
 SITE_BASE_PATH=/ms-swift-space npm run build
 ```
 
-`npm run build` already prepares content before building; do not run a second content-preparation process concurrently. `SITE_BASE_PATH=/ms-swift-space` sets the GitHub Pages project path. Leave it empty for local root-path previews. Local builds use the current source checkouts; they do not fetch updates automatically.
+`npm run build` already prepares content before building; do not run a second content-preparation process concurrently. `SITE_BASE_PATH=/ms-swift-space` sets the GitHub Pages project path. Leave it empty for local root-path previews. Local builds read the development branch from the current source checkout, so they do not pick up its upstream updates automatically; tags and `main` come from GitHub.
 
 ## Local Development and Debugging
 
@@ -101,4 +103,4 @@ ALLOW_DIRTY_SOURCES=1 SITE_BASE_PATH= npm run build
 npx --yes http-server out -p 3001 -c-1
 ```
 
-Open [http://localhost:3001](http://localhost:3001). The preview disables caching and serves versioned paths such as `/en/docs/5.0.0.dev/get-started/performance/` correctly. Rebuild after changes to refresh the static preview; use the development server for hot reload.
+Open [http://localhost:3001](http://localhost:3001). The preview disables caching and serves versioned paths such as `/en/docs/latest/get-started/performance/` correctly. Rebuild after changes to refresh the static preview; use the development server for hot reload.

@@ -4,7 +4,8 @@
 """Generate static site content from the public repositories in content-sources.json.
 
 Outputs (regenerated on every run, never hand-edited):
-  content/docs/5.0.0.dev/**   docs section (ms-swift docs/v5/source_{zh,en})
+  content/docs/<version>/**  docs section, one directory per published version (ms-swift docs/v5/source_{zh,en})
+  content/versions.json       published docs versions: latest + every release tag >= 5.0.0
   content/{blog,webui,services}/**  other site sections, same source tree
   content/components/**       twinkle component reference, version-less
   content/catalog.json        model / dataset registry parsed from the models page
@@ -17,14 +18,21 @@ Outputs (regenerated on every run, never hand-edited):
 Sources follow the branch heads configured in content-sources.json. Local runs read
 sibling checkouts (override with SWIFT_REPO_DIR / TWINKLE_REPO_DIR); CI checks out
 .sources/ first. ALLOW_DIRTY_SOURCES=1 allows uncommitted local content.
+
+The docs versions are `latest` plus every ms-swift release tag >= 5.0.0. `latest` follows
+main once main reaches 5.0; until then the development branch named in content-sources.json.
+A tag, and a main the local checkout does not have, is read through git archive or a
+shallow clone under .temp/sources; the checkout's refs and working tree are never touched.
 """
 
+import io
 import os
 import posixpath
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from hashlib import sha256
 from pathlib import Path
 from urllib.parse import unquote
@@ -32,9 +40,19 @@ from urllib.parse import unquote
 import json
 
 WEB_ROOT = Path(__file__).resolve().parent.parent
-VERSION = "5.0.0.dev"
-DOCS_OUT = WEB_ROOT / "content" / "docs" / VERSION
+DOCS_ROOT = WEB_ROOT / "content" / "docs"
 ALLOW_DIRTY = os.environ.get("ALLOW_DIRTY_SOURCES") == "1"
+
+LATEST_ID = "latest"
+# Neither a release tag below this version nor a main below it is published as a docs version.
+MIN_DOCS_VERSION = (5, 0, 0)
+# One fumadocs collection per docs version: source.config.ts exports exactly this many slots.
+MAX_DOCS_VERSIONS = 12
+# Besides docs/v5, the newest version feeds the assets, the README news and the loader count.
+LATEST_PATHS = ("docs/v5", "asset", "docs/resources", "README.md", "README_CN.md",
+                "swift/version.py", "swift/dev/model/loader")
+# Shallow clones of refs the local checkout lacks; kept across runs while their head matches.
+EXPORT_ROOT = WEB_ROOT / ".temp" / "sources"
 
 
 def fail(msg):
@@ -59,7 +77,25 @@ def source_dirty(repo, name):
     ).stdout.strip())
 
 
-def resolve_sources():
+def check_source(name, root: Path, spec: dict):
+    head = git_head(root)
+    locked = spec.get("commit")
+    if locked and head != locked and not ALLOW_DIRTY:
+        fail(
+            f"{name} HEAD {head[:9]} != locked {locked[:9]}; "
+            f"update content-sources.json or set ALLOW_DIRTY_SOURCES=1"
+        )
+    dirty = source_dirty(root, name)
+    if dirty and not ALLOW_DIRTY:
+        fail(f"{name} has uncommitted content; ALLOW_DIRTY_SOURCES=1 is for local iteration only")
+    if not locked:
+        label = f" ({spec['branch']} head, local working tree)" if dirty else f" ({spec['branch']} head)"
+    else:
+        label = " (local working tree)" if dirty or head != locked else " (locked baseline)"
+    print(f"[prepare-content] {name}: {root} @ {head[:9]}{label}")
+
+
+def locate_sources():
     manifest = json.loads((WEB_ROOT / "content-sources.json").read_text())
     roots = {}
     for name, spec in manifest["sources"].items():
@@ -77,23 +113,54 @@ def resolve_sources():
         root = next((Path(c) for c in candidates if c and Path(c).exists() and (Path(c) / marker).exists()), None)
         if root is None:
             fail(f'source repo "{name}" not found; set {env} or checkout into .sources/{name}')
-        head = git_head(root)
-        locked = spec.get("commit")
-        if locked and head != locked and not ALLOW_DIRTY:
-            fail(
-                f"{name} HEAD {head[:9]} != locked {locked[:9]}; "
-                f"update content-sources.json or set ALLOW_DIRTY_SOURCES=1"
-            )
-        dirty = source_dirty(root, name)
-        if dirty and not ALLOW_DIRTY:
-            fail(f"{name} has uncommitted content; ALLOW_DIRTY_SOURCES=1 is for local iteration only")
         roots[name] = root
-        if not locked:
-            label = f" ({spec['branch']} head, local working tree)" if dirty else f" ({spec['branch']} head)"
-        else:
-            label = " (local working tree)" if dirty or head != locked else " (locked baseline)"
-        print(f"[prepare-content] {name}: {root} @ {head[:9]}{label}")
     return roots, manifest
+
+
+def remote_refs(url: str, *patterns: str) -> dict:
+    """ref name -> commit on the remote for every ref matching `patterns`; an annotated
+    tag maps to the commit it points at."""
+    out = subprocess.run(
+        ["git", "ls-remote", url, *patterns], capture_output=True, text=True, check=True
+    ).stdout
+    refs = {}
+    for line in out.splitlines():
+        commit, _, ref = line.partition("\t")
+        if ref.endswith("^{}"):
+            refs[ref[:-3]] = commit
+        else:
+            refs.setdefault(ref, commit)
+    return refs
+
+
+def release_tree(swift: Path, url: str, ref: str, commit: str, paths) -> Path:
+    """Directory holding `paths` of ms-swift `ref` at `commit`. The local checkout serves
+    them through git archive when it has the commit; otherwise a shallow clone is cached
+    under .temp/sources. Neither step changes the checkout's refs or working tree."""
+    cache = EXPORT_ROOT / ref.removeprefix("refs/").replace("/", "-")
+    if (cache / ".git").exists() and git_head(cache) == commit:
+        return cache
+    shutil.rmtree(cache, ignore_errors=True)
+    present = subprocess.run(
+        ["git", "-C", str(swift), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True
+    ).returncode == 0
+    if present:
+        cache.mkdir(parents=True)
+        for path in paths:
+            # A path missing from this tree (e.g. docs/resources) is judged by its consumer.
+            archive = subprocess.run(["git", "-C", str(swift), "archive", commit, path], capture_output=True)
+            if archive.returncode == 0:
+                with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as tar:
+                    tar.extractall(cache, filter="data")
+        return cache
+    subprocess.run(
+        ["git", "-c", "advice.detachedHead=false", "clone", "--quiet", "--depth", "1", "--branch",
+                    ref.split("/", 2)[2], url, str(cache)],
+        check=True,
+    )
+    if git_head(cache) != commit:
+        fail(f"{ref} moved during the build ({git_head(cache)[:9]} != {commit[:9]}); run again")
+    return cache
 
 
 # ---------------------------------------------------------------------------
@@ -192,14 +259,9 @@ def yaml_str(s: str) -> str:
 # Publishing docs/v5 pages into the site sections
 # ---------------------------------------------------------------------------
 
-# section -> (folder under docs/v5/source_<lang>, output directory). The docs
-# section is the whole tree minus the section folders; the others are folders.
-SECTIONS = {
-    "docs": ("", WEB_ROOT / "content" / "docs" / VERSION),
-    "blog": ("blog", WEB_ROOT / "content" / "blog"),
-    "webui": ("webui", WEB_ROOT / "content" / "webui"),
-    "services": ("services", WEB_ROOT / "content" / "services"),
-}
+# section -> folder under docs/v5/source_<lang>. The docs section is the whole tree
+# minus the section folders; the others are folders.
+SECTIONS = {"docs": "", "blog": "blog", "webui": "webui", "services": "services"}
 # (lang, source folder, output suffix); zh is required, en is skipped if absent.
 LANGS = (("zh", "source_zh", ".zh"), ("en", "source_en", ""))
 DIAGRAM_RE = re.compile(r'''!\[([^\]]*)\]\((?:\.\./)+assets/([^/)"\s]+)\)''')
@@ -211,9 +273,13 @@ SITE_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 class Publisher:
     """Copies published docs/v5 pages into the site and rewrites links between sections."""
 
-    def __init__(self, swift: Path, commit: str, release: dict):
+    def __init__(self, swift: Path, commit: str, release: dict, version: str, latest: bool):
         self.swift, self.commit = swift, commit
         self.release = release
+        # `latest` also carries the version-less sections, the page-derived JSON files and
+        # the site components; a tag renders its pages from its own source tree as authored.
+        self.version, self.latest = version, latest
+        self.dir = DOCS_ROOT / version
         self.catalog = None
         self.cli_params = {"zh": [], "en": []}
         self.scaffolds = None
@@ -224,7 +290,7 @@ class Publisher:
 
     def url(self, section: str, page: str, lang: str) -> str:
         body = "" if page == "index" else page + "/"
-        prefix = f"docs/{VERSION}/" if section == "docs" else f"{section}/"
+        prefix = f"docs/{self.version}/" if section == "docs" else f"{section}/"
         return f"/{lang}/{prefix}{body}"
 
     def map_link(self, target: str, section: str, page: str, lang: str) -> str:
@@ -233,7 +299,7 @@ class Publisher:
             return target
         path, _, anchor = target.partition("#")
         path = re.sub(r"\.mdx?$", "", path)
-        folder = SECTIONS[section][0]
+        folder = SECTIONS[section]
         page_dir = posixpath.dirname(page) if folder == "" else ""
         rel = posixpath.normpath(posixpath.join(page_dir, path))
         target_section = section if not rel.startswith("..") else "docs"
@@ -252,8 +318,11 @@ class Publisher:
         return unpublished + self.source(lang, self.rel(target_section, target_page)).relative_to(self.swift).as_posix() + suffix
 
     def rel(self, section: str, page: str) -> str:
-        folder = SECTIONS[section][0]
+        folder = SECTIONS[section]
         return f"{folder}/{page}.mdx" if folder else f"{page}.mdx"
+
+    def out_dir(self, section: str) -> Path:
+        return self.dir if section == "docs" else WEB_ROOT / "content" / section
 
     def rewrite_links(self, text: str, section: str, page: str, lang: str) -> str:
         return SITE_LINK_RE.sub(
@@ -261,7 +330,7 @@ class Publisher:
         )
 
     def publish_page(self, section: str, page: str):
-        folder, out_dir = SECTIONS[section]
+        folder, out_dir = SECTIONS[section], self.out_dir(section)
         written = []
         for lang, _, suffix in LANGS:
             src = self.source(lang, self.rel(section, page))
@@ -290,11 +359,11 @@ class Publisher:
                 ), text
             )
             text = self.rewrite_links(text, section, page, lang)
-            if (section, page) == ("docs", "get-started/models-and-datasets"):
+            if self.latest and (section, page) == ("docs", "get-started/models-and-datasets"):
                 text = self.transform_catalog(text, lang)
-            if (section, page) == ("docs", "get-started/scaffolds"):
+            if self.latest and (section, page) == ("docs", "get-started/scaffolds"):
                 text = self.transform_scaffolds(text)
-            if (section, page) == ("docs", "interfaces/cli"):
+            if self.latest and (section, page) == ("docs", "interfaces/cli"):
                 text = self.transform_cli(text, lang, section, page)
             if "editUrl:" not in text:
                 url = f"https://github.com/modelscope/ms-swift/blob/{self.commit}/{src.relative_to(self.swift)}"
@@ -308,40 +377,50 @@ class Publisher:
     def publish_meta(self, section: str, folder: str):
         """Folder navigation order; each language gets its own meta.<lang>.json (en as the default)."""
         rel = f"{folder}/meta.json" if folder else "meta.json"
+        src_folder = SECTIONS[section]
         written = False
         for lang, _, suffix in LANGS:
-            src = self.source(lang, f"{SECTIONS[section][0]}/{rel}" if SECTIONS[section][0] else rel)
+            src = self.source(lang, f"{src_folder}/{rel}" if src_folder else rel)
             if not src.is_file():
-                # The root meta.json is shared (authored once under source_en); folders need both.
-                if lang == "zh" and folder:
+                # The root meta.json is shared (authored once under source_en); folders of the
+                # newest version need both.
+                if lang == "zh" and folder and self.latest:
                     fail(f"meta.json missing: {src}")
                 continue
             # fumadocs i18n convention: meta.json is the default locale, meta.<lang>.json overrides it.
-            out = SECTIONS[section][1] / rel.replace(".json", f"{suffix}.json")
+            out = self.out_dir(section) / rel.replace(".json", f"{suffix}.json")
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, out)
             written = True
         return written
 
+    def in_release(self, section: str, page: str) -> bool:
+        """A release tag may predate a page of the published list; latest must have every page."""
+        if self.latest or self.source("zh", self.rel(section, page)).is_file():
+            return True
+        print(f"[prepare-content] {self.version}: {section}/{page} is not in this release, skipped")
+        return False
+
     def run(self):
-        self.published = {(s, p) for s in SECTIONS for p in self.release[s]}
-        # Clean previous output; every section is regenerated from docs/v5.
-        shutil.rmtree(DOCS_OUT, ignore_errors=True)
-        DOCS_OUT.mkdir(parents=True)
-        for section in ("webui", "services", "blog"):
-            shutil.rmtree(SECTIONS[section][1], ignore_errors=True)
-        for section, pages in self.release.items():
-            if section in ("version", "twinkle"):
+        pages = {s: list(self.release[s]) for s in SECTIONS}
+        pages["docs"] = [p for p in pages["docs"] if self.in_release("docs", p)]
+        # blog / webui / services are version-less and link targets of every docs version,
+        # but only latest publishes them.
+        self.published = {(s, p) for s, ps in pages.items() for p in ps}
+        for section in SECTIONS:
+            if section != "docs" and not self.latest:
                 continue
-            written = [p for page in pages for p in self.publish_page(section, page)]
-            folders = sorted({posixpath.dirname(page) for page in pages})
+            written = [f for page in pages[section] for f in self.publish_page(section, page)]
+            folders = sorted({posixpath.dirname(page) for page in pages[section]})
             if section == "docs" and "" not in folders:
                 # The root meta orders the top-level folders even when no root page is released.
                 folders.append("")
             missing_meta = [f for f in folders if not self.publish_meta(section, f)]
             self.counts[section] = len(written)
-            print(f"[prepare-content] {section}: {len(written)} files" + (
+            print(f"[prepare-content] {self.version}: {section}: {len(written)} files" + (
                 f" (meta.json missing for {', '.join(missing_meta)})" if missing_meta else ""))
+        if not self.latest:
+            return
         (WEB_ROOT / "content" / "catalog.json").write_text(json.dumps(self.catalog, ensure_ascii=False))
         cli = {lang: groups for lang, groups in self.cli_params.items() if groups}
         (WEB_ROOT / "content" / "cli-params.json").write_text(json.dumps(cli, ensure_ascii=False))
@@ -588,7 +667,7 @@ class Publisher:
 
 
 # ---------------------------------------------------------------------------
-# twinkle docs: toctree-paired EN/ZH import with slug mapping
+# twinkle component reference: folder-name mapping and toctree parsing
 # ---------------------------------------------------------------------------
 
 EN_ZH_DIR_MAP = {
@@ -680,120 +759,6 @@ def parse_toctrees(rst: Path):
 def parse_toctree(rst: Path):
     blocks = parse_toctrees(rst)
     return blocks[0] if blocks else ("", [])
-
-
-def build_pairs(en_root: Path, zh_root: Path):
-    """Walk paired toctrees; yield (en_file, zh_file, out_rel_dir, order)."""
-    pairs, registry = [], {}
-
-    def walk(en_rst: Path, zh_rst: Path, out_dir: str):
-        en_blocks = parse_toctrees(en_rst)
-        zh_blocks = parse_toctrees(zh_rst)
-        for bi, (_, en_entries) in enumerate(en_blocks):
-            zh_entries = zh_blocks[bi][1] if bi < len(zh_blocks) else []
-            if len(en_entries) != len(zh_entries):
-                print(
-                    f"[prepare-content] WARN toctree length mismatch: {en_rst} ({len(en_entries)} vs {len(zh_entries)})"
-                )
-            for idx, en_entry in enumerate(en_entries):
-                zh_entry = zh_entries[idx] if idx < len(zh_entries) else None
-                en_path = (en_rst.parent / en_entry).resolve()
-                zh_path = (zh_rst.parent / zh_entry).resolve() if zh_entry else None
-                if en_entry.endswith(".rst"):
-                    sub = slugify(en_path.parent.name) if en_path.name == "index.rst" else slugify(en_path.stem)
-                    walk(en_path, zh_path or en_path, f"{out_dir}/{sub}" if out_dir else sub)
-                    continue
-                stem = slugify(en_path.stem)
-                page = f"{out_dir}/{stem}" if out_dir else stem
-                pairs.append((en_path, zh_path, out_dir, page))
-                registry[en_path] = page
-                if zh_path:
-                    registry[zh_path] = page
-
-    walk(en_root / "index.rst", zh_root / "index.rst", "twinkle")
-    return pairs, registry
-
-
-def rewrite_links(text: str, src: Path, page: str, registry: dict) -> str:
-    def repl(m):
-        label, target = m.group(1), m.group(2)
-        decoded = unquote(target)
-        if decoded.startswith(("http://", "https://", "mailto:", "#", "/")):
-            return m.group(0)
-        path, _, anchor = decoded.partition("#")
-        if not path.endswith(".md"):
-            return m.group(0)
-        resolved = (src.parent / path).resolve()
-        dest = registry.get(resolved)
-        suffix = f"#{anchor}" if anchor else ""
-        if dest:
-            rel = posixpath.relpath(dest, page)
-            return f"[{label}]({rel}/{suffix})"
-        # Unsynced target: point at the source file on GitHub instead of a dead link.
-        return f"[{label}](https://github.com/modelscope/twinkle/blob/main/docs/{path})"
-
-    return re.sub(r"\[([^\]]*)\]\(([^)]+)\)", repl, text)
-
-
-def import_twinkle(twinkle: Path, commit: str):
-    en_root, zh_root = twinkle / "docs" / "source_en", twinkle / "docs" / "source_zh"
-    pairs, registry = build_pairs(en_root, zh_root)
-    warnings, count = [], 0
-    folders = {}
-    for en_path, zh_path, out_dir, page in pairs:
-        for src, suffix in ((en_path, ""), (zh_path, ".zh")):
-            if src is None or not src.exists():
-                if suffix == "":
-                    fail(f"twinkle EN doc missing: {en_path}")
-                continue
-            body = src.read_text()
-            title, desc, body = split_frontmatter(body)
-            body = rewrite_links(body, src, page, registry)
-            body = mdx_escape(body, warnings, str(src))
-            rel_src = src.relative_to(twinkle)
-            fm = ["---", f"title: {yaml_str(title or src.stem)}"]
-            if desc:
-                fm.append(f"description: {yaml_str(desc)}")
-            fm.append(f"editUrl: https://github.com/modelscope/twinkle/blob/{commit}/{rel_src}")
-            fm.append("---")
-            dest = DOCS_OUT / (page + suffix + ".mdx")
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_text("\n".join(fm) + "\n\n" + body)
-            count += 1
-        folders.setdefault(out_dir, []).append(posixpath.basename(page))
-
-    # Folder ordering + bilingual folder landing pages from toctree captions.
-    for folder, pages in folders.items():
-        meta = {"pages": pages}
-        (DOCS_OUT / folder / "meta.json").write_text(json.dumps(meta, indent=2))
-    write_folder_indexes(en_root, zh_root, "twinkle")
-    for w in warnings:
-        print(f"[prepare-content] WARN {w}")
-    print(f"[prepare-content] twinkle docs: {count} files, {len(warnings)} warnings")
-
-
-def write_folder_indexes(en_root: Path, zh_root: Path, out_prefix: str):
-    """Give every folder a bilingual index page so sidebar labels localize."""
-
-    def walk(en_rst: Path, zh_rst: Path, out_dir: str):
-        en_blocks = parse_toctrees(en_rst)
-        zh_blocks = parse_toctrees(zh_rst)
-        for bi, (en_cap, en_entries) in enumerate(en_blocks):
-            zh_cap = zh_blocks[bi][0] if bi < len(zh_blocks) else ""
-            if out_dir:
-                for cap, suffix in ((en_cap or en_rst.parent.name, ""), (zh_cap or en_cap, ".zh")):
-                    dest = DOCS_OUT / out_dir / f"index{suffix}.mdx"
-                    if not dest.exists():
-                        dest.parent.mkdir(parents=True, exist_ok=True)
-                        dest.write_text(f"---\ntitle: {yaml_str(cap)}\n---\n")
-            for entry in en_entries:
-                if entry.endswith(".rst"):
-                    en_path = (en_rst.parent / entry).resolve()
-                    zh_path = (zh_rst.parent / entry).resolve()
-                    sub = slugify(en_path.parent.name) if en_path.name == "index.rst" else slugify(en_path.stem)
-                    walk(en_path, zh_path if zh_path.exists() else en_path, f"{out_dir}/{sub}" if out_dir else sub)
-
-    walk(en_root / "index.rst", zh_root / "index.rst", out_prefix)
 
 
 # ---------------------------------------------------------------------------
@@ -944,7 +909,7 @@ def fingerprint(swift: Path, name: str) -> str:
     return sha256(path.read_bytes()).hexdigest()[:12]
 
 
-def site_data(swift: Path, roots):
+def site_data(swift: Path, roots, commit: str):
     count = 0
     for py in (swift / "swift" / "dev" / "model" / "loader").glob("*.py"):
         count += len(re.findall(r"^@register_model\b", py.read_text(), re.M))
@@ -958,7 +923,7 @@ def site_data(swift: Path, roots):
             "agenticFlowImageEn": published("agentic-rollout-flow.en.gif"),
             "serverArchImage": published("twinkle-server.zh.svg"),
             "serverArchImageEn": published("twinkle-server.en.svg"),
-            "commits": {name: git_head(root) for name, root in roots.items()}}
+            "commits": {"swift": commit, "twinkle": git_head(roots["twinkle"])}}
     (WEB_ROOT / "content" / "site-data.json").write_text(json.dumps(data, indent=2))
     print(f"[prepare-content] site-data: {count} registered model loaders, {models} listed models")
 
@@ -1006,21 +971,86 @@ def copy_assets(swift: Path):
     print(f"[prepare-content] assets copied ({copied} diagrams)")
 
 
+def version_tuple(version: str):
+    """(major, minor, patch) of a version string such as 5.0.0.dev, or of a release tag."""
+    m = re.match(r"(\d+)\.(\d+)\.(\d+)", version.removeprefix("v"))
+    return tuple(map(int, m.groups())) if m else None
+
+
+def package_version(tree: Path) -> str:
+    m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]", (tree / "swift" / "version.py").read_text())
+    if not m:
+        fail(f"__version__ not found in {tree / 'swift' / 'version.py'}")
+    return m.group(1)
+
+
+def docs_versions(swift: Path, spec: dict) -> list:
+    """The published docs versions, newest first: `latest`, then every plain release tag
+    >= MIN_DOCS_VERSION. `latest` follows main once main reaches that version; until then
+    the development branch, read from the local working tree (ALLOW_DIRTY_SOURCES applies)."""
+    url = spec["repo"]
+    refs = remote_refs(url, "refs/heads/main", "refs/tags/*")
+    main = refs.get("refs/heads/main")
+    if not main:
+        fail("ms-swift has no main branch")
+    main_tree = release_tree(swift, url, "refs/heads/main", main, LATEST_PATHS)
+    main_version = package_version(main_tree)
+    if version_tuple(main_version) >= MIN_DOCS_VERSION:
+        latest = {"id": LATEST_ID, "label": main_version, "ref": "main", "commit": main, "dir": main_tree,
+                  "note": {"en": "Main branch", "zh": "main 分支"}}
+    else:
+        latest = {"id": LATEST_ID, "label": package_version(swift), "ref": spec["branch"], "commit": git_head(swift),
+                  "dir": swift, "note": {"en": "Development version", "zh": "开发版本"}}
+    releases = []
+    for ref in refs:
+        m = re.fullmatch(r"refs/tags/(v?(\d+)\.\d+\.\d+)", ref)
+        if m and int(m.group(2)) >= MIN_DOCS_VERSION[0]:
+            releases.append((version_tuple(m.group(1)), m.group(1), ref))
+    releases.sort(reverse=True)
+    tags = [
+        {"id": name, "label": name, "ref": ref, "commit": refs[ref],
+         "dir": release_tree(swift, url, ref, refs[ref], ("docs/v5",)),
+         "note": {"en": "Release", "zh": "正式版"}}
+        for _, name, ref in releases
+    ]
+    return [latest, *tags]
+
+
+def publish(versions: list, release: dict):
+    """Every docs version from its own source tree; the output is regenerated wholesale."""
+    shutil.rmtree(DOCS_ROOT, ignore_errors=True)
+    DOCS_ROOT.mkdir(parents=True)
+    for section in ("webui", "services", "blog"):
+        shutil.rmtree(WEB_ROOT / "content" / section, ignore_errors=True)
+    for v in versions:
+        Publisher(v["dir"], v["commit"], release, v["id"], v["id"] == LATEST_ID).run()
+
+
 def main():
-    roots, manifest = resolve_sources()
+    roots, manifest = locate_sources()
+    check_source("twinkle", roots["twinkle"], manifest["sources"]["twinkle"])
     release = manifest["release"]
-    if release["version"] != VERSION:
-        fail("release version does not match the configured docs version")
     if release["twinkle"]:
         fail("this release publishes authored SWIFT pages, not automatic twinkle reference imports")
-    publisher = Publisher(roots["swift"], git_head(roots["swift"]), release)
-    publisher.run()
+    versions = docs_versions(roots["swift"], manifest["sources"]["swift"])
+    if len(versions) > MAX_DOCS_VERSIONS:
+        fail(f"{len(versions)} docs versions exceed the {MAX_DOCS_VERSIONS} collection slots in source.config.ts")
+    # Only the development branch is read from the working tree; main and tags are exported by commit.
+    if versions[0]["dir"] == roots["swift"]:
+        check_source("swift", roots["swift"], manifest["sources"]["swift"])
+    for v in versions:
+        print(f"[prepare-content] docs version {v['id']} ({v['ref']} @ {v['commit'][:9]}): {v['label']}")
+    (WEB_ROOT / "content" / "versions.json").write_text(
+        json.dumps([{k: v for k, v in ver.items() if k != "dir"} for ver in versions], indent=2, ensure_ascii=False) + "\n"
+    )
+    publish(versions, release)
+    latest = versions[0]
     # The component reference is version-less: every docs version links to the same section,
     # so it lives outside content/docs/<version>.
     import_components(roots["twinkle"], git_head(roots["twinkle"]))
-    extract_news(roots["swift"])
-    site_data(roots["swift"], roots)
-    copy_assets(roots["swift"])
+    extract_news(latest["dir"])
+    site_data(latest["dir"], roots, latest["commit"])
+    copy_assets(latest["dir"])
     print("[prepare-content] done")
 
 

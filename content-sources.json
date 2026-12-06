@@ -1,7 +1,6 @@
 {
-  "comment": "内容源均跟随所选 branch 的最新提交，不锁定 commit。分支默认使用 main；若 main 尚未达到 ms-swift 5.0 / twinkle 1.0，则使用 dev-swift-v5（目前 main 分别为 4.7 / 0.4）。发布页来自 ms-swift docs/v5/source_{zh,en}：release.docs 为文档树，其余栏目对应同名目录。",
+  "comment": "内容源均跟随所选 branch 的最新提交，不锁定 commit。swift 的 branch 是开发分支：文档版本为 latest 加 5.0.0 及以上的全部 tag；latest 取 ms-swift main，main 未到 5.0 时取该分支（目前 main 为 4.7，故用 dev-swift-v5）。twinkle 的 branch 取 main，main 未到 1.0 时用 dev-swift-v5（目前为 0.4）。发布页来自 ms-swift docs/v5/source_{zh,en}：release.docs 为各版本共用的文档页清单（tag 上不存在的页面跳过），其余栏目对应同名目录，只来自 latest。",
   "release": {
-    "version": "5.0.0.dev",
     "docs": [
       "platforms/index",
       "get-started/quick-start",

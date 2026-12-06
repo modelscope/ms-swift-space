@@ -41,13 +41,13 @@ export default async function Page({ params }: { params: Promise<Params> }) {
 }
 
 export function generateStaticParams() {
-  return docVersions.flatMap((v) =>
+  const params = (version: string, v: (typeof docVersions)[number]) =>
     v.source.generateParams('slug', 'locale').map((p) => ({
-      version: v.id,
+      version,
       slug: p.slug,
       lang: p.locale,
-    })),
-  );
+    }));
+  return docVersions.flatMap((v) => params(v.id, v));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

@@ -11,7 +11,7 @@ import { InstallPanel } from '@/components/home/install';
 import { TrainBenchMenu } from '@/components/home/trainbench-menu';
 import { HeroFeather } from '@/components/home/hero-feather';
 import { asset, citation, site } from '@/lib/site';
-import { LATEST_VERSION } from '@/lib/versions';
+import { versionMeta, LATEST_VERSION } from '@/lib/versions';
 import news from '@/content/news.json';
 import siteData from '@/content/site-data.json';
 
@@ -137,7 +137,7 @@ export default async function HomePage({ params }: { params: Promise<{ lang: str
             <a href={site.repos.swift} className="swift-hero-github" target="_blank" rel="noreferrer"><Github size={17} /> GitHub <ArrowRight size={14} /></a>
           </div>
           <InstallPanel zh={zh} />
-          <div className="swift-hero-footnote">{zh ? '开源' : 'Open source'} · CLI · Code API · WebUI · {LATEST_VERSION}</div>
+          <div className="swift-hero-footnote">{zh ? '开源' : 'Open source'} · CLI · Code API · WebUI · {versionMeta[0].label}</div>
         </div>
       </section>
 
