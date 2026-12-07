@@ -19,10 +19,10 @@ export const site = {
     services: { entry: 'modelscope' },
     components: { entry: 'dataset/dataset' },
   },
-  // TrainBench online demos offered from the header dropdown; null = link not published yet.
+  // TrainBench online demos offered from the header dropdown; null renders the item as disabled.
   trainbench: {
-    hfSpace: null as string | null,
-    studio: null as string | null,
+    hfSpace: 'https://huggingface.co/spaces/tastelikefeet/trainbench' as string | null,
+    studio: 'https://www.modelscope.cn/studios/swift/trainbench' as string | null,
   },
   // Assets copied from the ms-swift repo by scripts/prepare-content.py.
   wechatQr: '/images/wechat.png',
