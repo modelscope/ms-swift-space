@@ -624,7 +624,16 @@ class Publisher:
         return items
 
     def transform_cli(self, text: str, lang: str, section: str, page: str) -> str:
-        map_link = lambda target: self.map_link(target, section, page, lang)  # noqa: E731
+        # cli-reference.tsx renders item links as plain anchors, so a same-section target that
+        # map_link leaves as a relative `.mdx` path (for the MDX renderer to resolve) needs its URL.
+        def map_link(target: str) -> str:
+            href = self.map_link(target, section, page, lang)
+            if href != target or re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith(("#", "/")):
+                return href
+            path, _, anchor = target.partition("#")
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(page), re.sub(r"\.mdx?$", "", path)))
+            return self.url(section, resolved, lang) + (f"#{anchor}" if anchor else "")
+
         lines = text.split("\n")
         out, groups, h2, h3 = [], [], "", ""
         first_heading = last_h2 = None
@@ -796,10 +805,37 @@ def component_categories(zh_root: Path) -> list:
         name for name in categories if name not in COMPONENT_PRIORITY]
 
 
+_PUBLISHED_STEMS: dict = {}
+
+
+def component_page_for(target: Path, docs_root: Path) -> str | None:
+    """Site page of a twinkle component doc, or None when the site does not publish it."""
+    try:
+        parts = target.resolve().relative_to(docs_root.resolve()).parts
+    except ValueError:
+        return None
+    if len(parts) != 4:
+        return None
+    if parts[0] == "source_zh" and parts[1] == COMPONENTS_ROOT:
+        lang, category = "zh", parts[2]
+    elif parts[0] == "source_en" and parts[1] == "Components" and EN_ZH_DIR_MAP.get(parts[2]):
+        lang, category = "en", EN_ZH_DIR_MAP[parts[2]]
+    else:
+        return None
+    zh_dir = docs_root / "source_zh" / COMPONENTS_ROOT / category
+    stems = _PUBLISHED_STEMS.get(zh_dir)
+    if stems is None:
+        stems = _PUBLISHED_STEMS[zh_dir] = {e for e in parse_toctree(zh_dir / "index.rst")[1] if e.endswith(".md")}
+    if target.name not in stems:
+        return None
+    return f"/{lang}/components/{slugify(ZH_EN_DIR_MAP.get(category) or category)}/{slugify(target.stem)}/"
+
+
 def rewrite_component_links(text: str, src: Path, docs_root: Path, commit: str) -> str:
-    """Component docs link siblings with plain relative .md targets. A sibling in the same
-    folder becomes a same-folder site link; anything else goes to the source file on GitHub
+    """Component docs link other component docs with plain relative .md targets. A target the
+    site publishes becomes a link to its page; anything else goes to the source file on GitHub
     instead of a dead link."""
+
     def repl(m):
         label, target = m.group(1), m.group(2)
         decoded = unquote(target)
@@ -807,10 +843,14 @@ def rewrite_component_links(text: str, src: Path, docs_root: Path, commit: str) 
             return m.group(0)
         path, _, anchor = decoded.partition("#")
         resolved = (src.parent / path).resolve()
-        if path.endswith(".md") and resolved.is_file() and resolved.parent == src.parent:
-            return f"[{label}]({slugify(resolved.stem)}/{f'#{anchor}' if anchor else ''})"
-        rel = posixpath.normpath(posixpath.join(src.relative_to(docs_root).as_posix(), path))
-        return f"[{label}](https://github.com/modelscope/twinkle/blob/{commit}/docs/{rel}{f'#{anchor}' if anchor else ''})"
+        suffix = f"#{anchor}" if anchor else ""
+        page = component_page_for(resolved, docs_root) if path.endswith(".md") else None
+        if page:
+            return f"[{label}]({page}{suffix})"
+        rel = posixpath.normpath(
+            posixpath.join(posixpath.dirname(src.relative_to(docs_root).as_posix()), path))
+        return f"[{label}](https://github.com/modelscope/twinkle/blob/{commit}/docs/{rel}{suffix})"
+
     return re.sub(r"\[([^\]]*)\]\(([^)\s]+)\)", repl, text)
 
 
