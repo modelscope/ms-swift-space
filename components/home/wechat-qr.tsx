@@ -2,11 +2,11 @@
 
 'use client';
 
-import { QrCode } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from 'fumadocs-ui/components/ui/popover';
 import { asset } from '@/lib/site';
 
-// Popover handles collision avoidance, dismissal and focus restoration.
+// Popover handles collision avoidance, dismissal and focus restoration, so the header
+// and the mobile menu share one accessible trigger instead of a CSS-only hover card.
 export function WechatQr({ label, className, children, side = 'top', title }: {
   label: string; className?: string; children?: React.ReactNode; side?: 'top' | 'bottom'; title?: string;
 }) {
@@ -18,20 +18,5 @@ export function WechatQr({ label, className, children, side = 'top', title }: {
         <span className="mt-2 block text-xs text-fd-muted-foreground">{label}</span>
       </PopoverContent>
     </Popover>
-  );
-}
-
-// Header entry: hover/focus shows the QR below the icon, positioned in pure CSS.
-export function WechatQrIcon({ label }: { label: string }) {
-  return (
-    <span className="swift-qr">
-      <button type="button" className="swift-header-icon" aria-label={label}>
-        <QrCode size={18} aria-hidden="true" />
-      </button>
-      <span className="swift-qr-card">
-        <img src={asset('/images/wechat.png')} alt={label} width={180} height={180} />
-        <span>{label}</span>
-      </span>
-    </span>
   );
 }

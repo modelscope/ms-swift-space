@@ -7,7 +7,7 @@ import { Languages, Menu, QrCode, X } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useHomeLayout } from 'fumadocs-ui/layouts/home';
 import { LinkItem, type MainItemType, type ButtonItemType } from 'fumadocs-ui/layouts/shared';
-import { WechatQr, WechatQrIcon } from '@/components/home/wechat-qr';
+import { WechatQr } from '@/components/home/wechat-qr';
 import { site } from '@/lib/site';
 
 // lucide has no Discord icon; path from simple-icons, colored via currentColor.
@@ -63,10 +63,12 @@ export function SiteHeader() {
                 <DiscordIcon />
               </a>
             </span>
-            <WechatQrIcon label={wechatLabel} />
+            <WechatQr label={wechatLabel} className="swift-header-icon" side="bottom" title={wechatLabel}>
+              <QrCode size={18} aria-hidden="true" />
+            </WechatQr>
           </span>
           {icons.map((item, i) => item.type === 'icon' && (
-            <span key={i} className="swift-tip" data-tip={item.label}>
+            <span key={i} className="swift-tip swift-header-icon-item" data-tip={item.label}>
               <LinkItem item={item} className="swift-header-icon" aria-label={item.label} title={item.label}>
                 {item.icon}
               </LinkItem>
@@ -94,6 +96,10 @@ export function SiteHeader() {
           ))}
           <a href={site.discord} target="_blank" rel="noreferrer" className="swift-nav-link"><DiscordIcon size={16} />Discord</a>
           <WechatQr label={wechatLabel} className="swift-nav-link" side="bottom"><QrCode size={16} aria-hidden="true" />{wechatLabel}</WechatQr>
+          {/* The two GitHub icons leave the header on narrow screens so the rest keeps 44px targets beside the wordmark. */}
+          {icons.map((item, i) => item.type === 'icon' && (
+            <a key={`menu-${i}`} href={item.url} target="_blank" rel="noreferrer" className="swift-nav-link">{item.icon}{item.label}</a>
+          ))}
         </nav>
       )}
     </header>

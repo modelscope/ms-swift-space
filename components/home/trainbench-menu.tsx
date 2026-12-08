@@ -27,15 +27,16 @@ export function TrainBenchMenu({ zh }: { zh: boolean }) {
   ];
   return (
     <div ref={ref} className="swift-hero-menu" data-open={open}>
-      <button type="button" className="swift-button swift-button-glass" aria-haspopup="menu" aria-expanded={open}
-        onClick={() => setOpen(!open)}>
+      {/* Disclosure, not an ARIA menu: the panel holds plain links, so Tab reaches them without roving focus. */}
+      <button type="button" className="swift-button swift-button-glass" aria-expanded={open}
+        aria-controls="swift-trainbench-panel" onClick={() => setOpen(!open)}>
         <Monitor size={17} />TrainBench<ChevronDown size={14} className="swift-hero-menu-caret" aria-hidden="true" />
       </button>
-      <div className="swift-hero-menu-dropdown" role="menu">
+      <div id="swift-trainbench-panel" className="swift-hero-menu-dropdown">
         <span className="swift-hero-menu-label">{zh ? '在线体验' : 'Try online'}</span>
         {items.map((item) => item.href
-          ? <a key={item.key} role="menuitem" href={item.href} target="_blank" rel="noreferrer" className="swift-hero-menu-item">{item.label}<ArrowRight size={13} /></a>
-          : <span key={item.key} role="menuitem" aria-disabled="true" title={zh ? '链接待发布' : 'Link coming soon'} className="swift-hero-menu-item swift-hero-menu-pending">{item.label}</span>)}
+          ? <a key={item.key} href={item.href} target="_blank" rel="noreferrer" className="swift-hero-menu-item">{item.label}<ArrowRight size={13} /></a>
+          : <span key={item.key} aria-disabled="true" title={zh ? '链接待发布' : 'Link coming soon'} className="swift-hero-menu-item swift-hero-menu-pending">{item.label}</span>)}
       </div>
     </div>
   );
