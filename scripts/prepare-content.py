@@ -448,6 +448,24 @@ class Publisher:
             last = max(i for i, l in enumerate(lines) if l.startswith("|"))
             lines[first : last + 1] = [f"<{tag} />"]
             text = text[: m.start(1)] + "\n".join(lines) + text[m.end(1) :]
+        # The source page carries its own count line, written by a different generator than the table
+        # it summarises, so the two drift (260 families against the 259 parsed here). Rewrite it from
+        # the parsed catalog so the prose and the interactive list cannot disagree.
+        parsed = self.catalog["models"]
+        series = len({m["type"] for m in parsed})
+        megatron = sum(1 for m in parsed if m["megatron"])
+        if lang == "zh":
+            count_line = f"共 {series} 个模型系列、{len(parsed)} 个模型，其中 {megatron} 个支持 Megatron 训练。"
+            count_re = r"共 \d+ 个模型系列、\d+ 个模型，其中 \d+ 个支持 Megatron 训练。"
+        else:
+            count_line = (
+                f"{series} model families and {len(parsed)} models in total, "
+                f"{megatron} of which support Megatron training."
+            )
+            count_re = r"\d+ model families and \d+ models in total, \d+ of which support Megatron training\."
+        text, hits = re.subn(count_re, count_line, text)
+        if hits != 1:
+            fail(f"model count line not found ({lang}); did the upstream wording change?")
         # Merge both catalogs into one tabbed surface: models first, datasets second.
         models_label, datasets_label = ("模型", "数据集") if lang == "zh" else ("Models", "Datasets")
         blocks = {kind: re.search(self.AUTO_BLOCK % (kind, kind), text, re.S) for kind in ("models", "datasets")}
