@@ -10,6 +10,7 @@
     "start": "npx serve out"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
     "@tailwindcss/postcss": "^4.3.5",
     "clsx": "^2.1.1",
     "fumadocs-core": "^16.19.7",

@@ -21,6 +21,8 @@ export default async function LangLayout({
     <html lang={lang} suppressHydrationWarning>
       <head>
         <Favicon />
+        <meta name="theme-color" content="#f8f9fb" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#101317" media="(prefers-color-scheme: dark)" />
       </head>
       <body className="flex min-h-screen flex-col">
         <Provider locale={lang}>{children}</Provider>
