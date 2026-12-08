@@ -31,7 +31,6 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       editOnGithub={editOptionsFromUrl(editUrl)}
       footer={{ items: neighbours }}
     >
-      <div className="swift-reading-meta"><span>DOCUMENTATION</span><span>{v.label}</span></div>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsBody>
         <MDX components={getMDXComponents({ a: createRelativeLink(v.source, page) })} />

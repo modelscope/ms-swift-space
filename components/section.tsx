@@ -44,7 +44,6 @@ export async function SectionPage({ source, section, params }: {
   return (
     <DocsPage className="swift-reading-page" toc={plainToc(page.data.toc)} full={page.data.full}
       editOnGithub={editOptionsFromUrl(editUrl)} footer={{ items: findNeighbour(tree, page.url) }}>
-      <div className="swift-reading-meta"><span>{section.toUpperCase()}</span><span>MS-SWIFT × TWINKLE</span></div>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsBody>
         <MDX components={getMDXComponents({ a: createRelativeLink(source, page) })} />

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { Brand, Favicon } from '@/components/brand';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { LATEST_VERSION } from '@/lib/versions';
 import { site } from '@/lib/site';
 
@@ -17,7 +17,6 @@ export default function NotFound() {
         <div className="swift-soft-beams" aria-hidden="true"><i /><i /><i /></div>
         <Link href="/en/" className="swift-error-brand"><Brand height={30} /></Link>
         <main className="swift-error-content">
-          <span className="swift-eyebrow"><Compass size={15} /> A DIFFERENT PATH</span>
           <span className="swift-error-code" aria-hidden="true">404</span>
           <h1>This page is off the map.</h1>
           <p>The page may have moved. Explore the documentation, or start again from the home page.</p>

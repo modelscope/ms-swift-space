@@ -30,7 +30,6 @@ function ReadingToolbar() {
         <PanelLeft size={17} aria-hidden="true" />
         <span>{locale === 'zh' ? '目录导航' : 'Browse pages'}</span>
       </slots.sidebar.trigger>
-      <span className="swift-reader-toolbar-note">MS-SWIFT × TWINKLE</span>
     </div>
   );
 }

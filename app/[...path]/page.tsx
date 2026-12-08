@@ -30,7 +30,6 @@ export default async function CompatPage({ params }: { params: Promise<{ path: s
       </head>
       <body className="swift-error-body swift-surface-page">
         <main className="swift-error-content">
-          <span className="swift-eyebrow">MS-SWIFT × TWINKLE</span>
           <h1>This page has moved.</h1>
           <p>The website has a new home. Continue in your preferred language.</p>
           <div className="swift-hero-actions">

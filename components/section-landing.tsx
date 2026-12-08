@@ -15,7 +15,7 @@ const artIcons = [BookOpen, Boxes, Terminal, Sparkles];
 function EntryArt({ index, slug }: { index: number; slug: string }) {
   const Icon = artIcons[index % artIcons.length];
   return (
-    <div className="swift-entry-art swift-entry-art-blog" aria-hidden="true">
+    <div className="swift-entry-art" aria-hidden="true">
       <div className="swift-entry-art-grid" />
       <svg className="swift-entry-paths" viewBox="0 0 440 150" fill="none">
         <path d="M0 90H95Q115 90 130 75L150 55Q165 40 185 40H260Q280 40 295 55L315 75Q330 90 350 90H440" />
@@ -25,7 +25,6 @@ function EntryArt({ index, slug }: { index: number; slug: string }) {
       </svg>
       <span className="swift-entry-art-node"><Icon size={29} /></span>
       <span className="swift-entry-art-label">{slug.replaceAll('-', ' ').toUpperCase()}</span>
-      <span className="swift-entry-art-mark">MS-SWIFT / TWINKLE</span>
     </div>
   );
 }
@@ -34,8 +33,7 @@ export function BlogLanding({ lang, entries }: { lang: string; entries: LandingE
   const zh = lang === 'zh';
   return (
     <div id="nd-page" className="swift-section-landing swift-section-blog">
-      <PageIntro eyebrow="MS-SWIFT / BLOG" icon={<BookOpen size={15} />}
-        title={zh ? '技术博客' : 'Blogs'}
+      <PageIntro title={zh ? '技术博客' : 'Blogs'}
         description={zh ? '训练方法、实践经验与背后的架构思考。' : 'Ideas, recipes and the architecture behind training.'} />
       <div className="swift-container swift-section-content">
         <div className="swift-section-subheading">
@@ -49,7 +47,6 @@ export function BlogLanding({ lang, entries }: { lang: string; entries: LandingE
               <Link href={entry.url} className="swift-entry-card-link">
                 <EntryArt index={i} slug={entry.slug} />
                 <div className="swift-entry-copy">
-                  <span className="swift-entry-kicker">ENGINEERING NOTE</span>
                   <h2>{entry.title}</h2>
                   <p>{entry.description ?? (zh ? '查看完整的方案说明与实践示例。' : 'Read the full write-up and examples.')}</p>
                   <span className="swift-entry-cta">{zh ? '阅读文章' : 'Read the article'}<ArrowRight size={16} /></span>
