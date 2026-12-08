@@ -14,8 +14,12 @@ export default async function HomeSectionLayout({
 }) {
   const { lang } = await params;
   return (
-    <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }}>
-      <div className="swift-home-scroll">{children}</div>
-    </HomeLayout>
+    <>
+      {/* The docs layout ships its own skip link; the home shell has no navigation to skip past, so it gets one here. */}
+      <a href="#nd-page" className="swift-skip-link">{lang === 'zh' ? '跳到主要内容' : 'Skip to content'}</a>
+      <HomeLayout {...baseOptions(lang)} slots={{ header: SiteHeader }}>
+        <div className="swift-home-scroll">{children}</div>
+      </HomeLayout>
+    </>
   );
 }

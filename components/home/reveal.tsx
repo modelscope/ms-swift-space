@@ -36,7 +36,7 @@ export function Reveal({ children, className = '', delay = 0, style }: {
     <div ref={ref} className={`swift-reveal min-w-0 ${className}`} style={{ '--reveal-delay': `${delay}ms`, ...style } as CSSProperties}
       onPointerMove={(event) => {
         const el = event.currentTarget;
-        if (reduced.current || event.pointerType !== 'mouse' || !el.matches('.swift-feature, .swift-entry-card')) return;
+        if (reduced.current || event.pointerType !== 'mouse' || !el.matches('.swift-entry-card')) return;
         const rect = el.getBoundingClientRect();
         const x = event.clientX - rect.left, y = event.clientY - rect.top;
         el.style.setProperty('--spotlight-x', `${x}px`);
