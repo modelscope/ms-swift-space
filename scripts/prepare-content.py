@@ -541,7 +541,10 @@ class Publisher:
     BOARD_BEGIN = "{/* BEGIN SCAFFOLD BOARD */}"
     BOARD_END = "{/* END SCAFFOLD BOARD */}"
     # One ```bash template and one ```python template per row, under the same ``#### <command> <variant>`` heading.
-    TEMPLATE_RE = re.compile(r"^#### ([^\n]+)\n\n```bash\n(.*?)```\n\n```python\n(.*?)```", re.S | re.M)
+    # The Python block may be wrapped in a <details> disclosure, so parse both fences within each heading.
+    TEMPLATE_HEADING_RE = re.compile(r"^#### ([^\n]+)\n(.*?)(?=^#### |\Z)", re.S | re.M)
+    BASH_TEMPLATE_RE = re.compile(r"```bash\n(.*?)```", re.S)
+    PYTHON_TEMPLATE_RE = re.compile(r"```python\n(.*?)```", re.S)
 
     def transform_scaffolds(self, text: str) -> str:
         """Replace the scaffold table and templates with the command board, keeping data in JSON.
@@ -553,7 +556,13 @@ class Publisher:
         if begin < 0 or end < 0:
             fail("scaffold board markers missing")
         block = text[begin + len(self.BOARD_BEGIN) : end]
-        templates = {m.group(1).strip(): (m.group(2).rstrip("\n"), m.group(3).rstrip("\n")) for m in self.TEMPLATE_RE.finditer(block)}
+        templates = {}
+        for m in self.TEMPLATE_HEADING_RE.finditer(block):
+            body = m.group(2)
+            bash = self.BASH_TEMPLATE_RE.search(body)
+            python = self.PYTHON_TEMPLATE_RE.search(body)
+            if bash and python:
+                templates[m.group(1).strip()] = (bash.group(1).rstrip("\n"), python.group(1).rstrip("\n"))
         entries = []
         for line in block.splitlines():
             if not line.startswith("|"):
