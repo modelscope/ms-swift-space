@@ -7,7 +7,7 @@ import { GitBranch, Package, Terminal } from 'lucide-react';
 import { CopyButton } from './copy';
 
 const commands = {
-  pip: 'pip install -U "ms-swift>5.0.0"',
+  pip: 'pip install -U "ms-swift>5.0.0-dev"',
   source: 'git clone https://github.com/modelscope/ms-swift.git\ncd ms-swift\npip install -e .',
 };
 type Method = keyof typeof commands;
@@ -47,8 +47,8 @@ export function InstallPanel({ zh }: { zh: boolean }) {
         </div>
         <p className="swift-install-note">
           {method === 'pip'
-            ? (zh ? '要求版本 > 5.0.0；对应版本发布后可用。体验当前开发版请选择源码安装。'
-                  : 'Requires a published version > 5.0.0. For the current development version, install from source.')
+            ? (zh ? '要求版本 > 5.0.0-dev；对应版本发布后可用。体验当前开发版请选择源码安装。'
+                  : 'Requires a published version > 5.0.0-dev. For the current development version, install from source.')
             : (zh ? '从源码安装，体验最新开发版。建议使用独立 Python 环境。'
                   : 'Get the latest development version. Use an isolated Python environment.')}
         </p>
